@@ -18,7 +18,6 @@ class ProjectsController extends _$ProjectsController {
       ifRight: (projects) => projects,
     );
   }
-
 }
 
 /// One project for the detail screen, cached per id. Watching
