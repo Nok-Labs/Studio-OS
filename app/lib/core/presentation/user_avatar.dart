@@ -44,6 +44,8 @@ class UserAvatar extends StatelessWidget {
           : Text(
               initials,
               style: theme.textTheme.labelSmall?.copyWith(
+                // Scales with the chip: 32 reads at 11.5, 36 at 13.
+                fontSize: size * 0.36,
                 color: colors.foreground,
                 fontWeight: FontWeight.w600,
               ),
