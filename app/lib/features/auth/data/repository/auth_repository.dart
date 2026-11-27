@@ -72,6 +72,20 @@ class AuthRepository {
     return await _remote.resetPassword(request);
   }
 
+  /// Ends the session: revokes the refresh token server-side, then clears the
+  /// local tokens.
+  ///
+  /// Local tokens are cleared even when the call fails — a user who taps log
+  /// out ends up logged out, not stuck because the network is down. The server
+  /// call is best effort; the token still expires on its own.
+  Future<void> logout() async {
+    final refreshToken = await _storage.getRefreshToken();
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      await _remote.logout(refreshToken);
+    }
+    await _storage.clearTokens();
+  }
+
   /// Fetches the caller's identity from the server. The onboarding gate and
   /// the account screen both read this; it never touches tokens.
   Future<Either<Failure, ProfileData>> getMe() async {

@@ -90,6 +90,19 @@ class AuthRemote {
     }
   }
 
+  /// Revokes a refresh token server-side. Logout, so the server stops
+  /// honouring the session even if the local tokens are already gone.
+  Future<Either<Failure, void>> logout(String refreshToken) async {
+    try {
+      await _dio.post('/auth/logout', data: {'refresh_token': refreshToken});
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (e) {
+      return Left(mapException(e));
+    }
+  }
+
   Future<Either<Failure, ProfileResponse>> getProfile() async {
     try {
       final response = await _dio.get('/v1/users/me');
