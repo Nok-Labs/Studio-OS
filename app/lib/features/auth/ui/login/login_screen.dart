@@ -44,7 +44,7 @@ class LoginScreen extends HookConsumerWidget {
 
           if (context.mounted) {
             context.showSuccessToast(title: 'Login Successful');
-            context.goNamed('projects');
+            context.goNamed('dashboard');
           }
         },
       );
