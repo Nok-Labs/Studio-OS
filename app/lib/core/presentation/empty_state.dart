@@ -43,12 +43,14 @@ class EmptyState extends StatelessWidget {
               child: Icon(icon, size: 32, color: colors.onSurfaceVariant),
             ),
             const SizedBox(height: UIConstants.lg),
+
             Text(
               title,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: UIConstants.sm),
+
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 360),
               child: Text(

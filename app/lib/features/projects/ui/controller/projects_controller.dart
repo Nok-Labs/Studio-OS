@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:studio_os/features/projects/data/models/project.dart';
+import 'package:studio_os/features/projects/data/sample_projects.dart';
 import 'package:studio_os/features/projects/data/repository/project_repository.dart';
 
 part 'projects_controller.g.dart';
@@ -11,6 +13,9 @@ part 'projects_controller.g.dart';
 class ProjectsController extends _$ProjectsController {
   @override
   Future<List<ProjectData>> build() async {
+    // Design fixtures, debug only. See `sample_projects.dart`.
+    if (kDebugMode && previewProjects) return sampleProjects();
+
     final result = await ref.read(projectRepositoryProvider).listProjects();
 
     return result.fold(
