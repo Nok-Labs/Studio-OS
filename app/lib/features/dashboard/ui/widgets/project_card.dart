@@ -19,21 +19,23 @@ class ProjectCard extends StatelessWidget {
     final colors = ShadTheme.of(context).colorScheme;
     final summary = project.summary?.trim() ?? '';
 
+    final radius = ShadTheme.of(context).radius;
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.card,
         border: Border.all(color: colors.border),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: radius,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: radius,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _ProjectBanner(seed: project.id),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -46,13 +48,13 @@ class ProjectCard extends StatelessWidget {
                         color: colors.cardForeground,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Expanded(
                       child: summary.isEmpty
                           ? const SizedBox.shrink()
                           : Text(
                               summary,
-                              maxLines: 2,
+                              maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colors.mutedForeground,
@@ -60,7 +62,7 @@ class ProjectCard extends StatelessWidget {
                               ),
                             ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         if (project.status.toLowerCase() != 'active')
@@ -100,7 +102,7 @@ class _ProjectBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 24,
+      height: 12,
       width: double.infinity,
       child: SvgPicture.network(
         _url,

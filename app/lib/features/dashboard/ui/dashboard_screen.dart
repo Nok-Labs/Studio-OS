@@ -15,12 +15,12 @@ import 'package:studio_os/features/auth/controllers/session_controller.dart';
 import 'package:studio_os/features/auth/ui/profile/controllers/profile_controller.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/dashboard_header.dart';
 import 'package:studio_os/features/projects/ui/controller/projects_controller.dart';
-import 'package:studio_os/features/projects/ui/widgets/projects_empty_state.dart';
-import 'package:studio_os/features/projects/ui/widgets/projects_filter_bar.dart';
-import 'package:studio_os/features/projects/ui/widgets/projects_list.dart';
-import 'package:studio_os/features/projects/ui/widgets/projects_no_results.dart';
-import 'package:studio_os/features/projects/ui/widgets/projects_search_bar.dart';
-import 'package:studio_os/features/projects/ui/widgets/projects_skeleton.dart';
+import 'package:studio_os/features/dashboard/ui/widgets/projects_empty_state.dart';
+import 'package:studio_os/features/dashboard/ui/widgets/projects_filter_bar.dart';
+import 'package:studio_os/features/dashboard/ui/widgets/projects_list.dart';
+import 'package:studio_os/features/dashboard/ui/widgets/projects_no_results.dart';
+import 'package:studio_os/features/dashboard/ui/widgets/projects_search_bar.dart';
+import 'package:studio_os/features/dashboard/ui/widgets/projects_skeleton.dart';
 
 /// Landing screen after sign-in: the projects overview.
 ///
