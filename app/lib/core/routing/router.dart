@@ -9,6 +9,7 @@ import 'package:studio_os/features/auth/ui/reset_password/reset_password_screen.
 import 'package:studio_os/features/auth/ui/verify/verify_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:studio_os/features/dashboard/ui/dashboard_screen.dart';
+import 'package:studio_os/features/settings/ui/settings_screen.dart';
 
 part 'router.g.dart';
 
@@ -48,7 +49,7 @@ GoRouter router(Ref ref) {
         // Only guard routes we know about. Anything else (a typo, an old deep
         // link) falls through so the 404 page renders instead of a confusing
         // bounce to login.
-        const knownProtectedRoutes = ['/', '/dashboard'];
+        const knownProtectedRoutes = ['/', '/dashboard', '/settings'];
         return knownProtectedRoutes.contains(path) ? '/login' : null;
       }
 
@@ -108,12 +109,21 @@ GoRouter router(Ref ref) {
       ),
 
       //========================================================================
+      // SETTINGS
+      //========================================================================
+      GoRoute(
+        path: '/settings',
+        name: 'settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
+
+      //========================================================================
       // DASHBOARD
       //========================================================================
       GoRoute(
         path: '/dashboard',
         name: 'dashboard',
-        builder: (context, state) => DashboardScreen(),
+        builder: (context, state) => const DashboardScreen(),
       ),
     ],
   );

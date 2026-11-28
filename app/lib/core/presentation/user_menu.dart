@@ -11,8 +11,8 @@ import 'package:studio_os/core/theme/color_scheme.dart';
 /// into a shadcn screen.
 ///
 /// Callbacks, not providers — the header is chrome, so the screen decides
-/// where profile and settings go, what logging out does, and which theme the
-/// app should be in.
+/// where settings goes, what logging out does, and which theme the app should
+/// be in.
 class UserMenu extends StatefulWidget {
   const UserMenu({
     super.key,
@@ -21,7 +21,6 @@ class UserMenu extends StatefulWidget {
     required this.email,
     required this.themeMode,
     required this.onThemeModeChanged,
-    required this.onProfile,
     required this.onSettings,
     required this.onLogOut,
     this.avatarSize = 36,
@@ -36,7 +35,6 @@ class UserMenu extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
 
-  final VoidCallback onProfile;
   final VoidCallback onSettings;
   final VoidCallback onLogOut;
   final double avatarSize;
@@ -92,12 +90,6 @@ class _UserMenuState extends State<UserMenu> {
               Divider(height: 1, color: colors.border),
 
               _MenuRow(
-                icon: LucideIcons.user,
-                label: 'Profile',
-                iconColor: colors.primary,
-                onTap: () => _run(widget.onProfile),
-              ),
-              _MenuRow(
                 icon: LucideIcons.settings,
                 label: 'Settings',
                 iconColor: colors.mutedForeground,
@@ -136,7 +128,7 @@ class _UserMenuState extends State<UserMenu> {
   }
 }
 
-/// Who you are, at the top of the menu. Read-only: profile lives one row down.
+/// Who you are, at the top of the menu. Read-only: edits live in Settings.
 class _Identity extends StatelessWidget {
   const _Identity({
     required this.name,
@@ -353,16 +345,16 @@ class _MenuRow extends StatelessWidget {
       hoverColor: hoverColor ?? colors.accent,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: UIConstants.sm,
-          vertical: UIConstants.sm,
+          horizontal: UIConstants.md,
+          vertical: UIConstants.md,
         ),
         child: Row(
           children: [
-            Icon(icon, size: 16, color: iconColor ?? foreground),
-            const SizedBox(width: UIConstants.sm),
+            Icon(icon, size: 18, color: iconColor ?? foreground),
+            const SizedBox(width: UIConstants.md),
             Text(
               label,
-              style: theme.textTheme.bodySmall?.copyWith(color: foreground),
+              style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
             ),
           ],
         ),

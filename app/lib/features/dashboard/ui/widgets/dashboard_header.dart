@@ -21,7 +21,6 @@ class DashboardHeader extends StatelessWidget {
     required this.themeMode,
     required this.onThemeModeChanged,
     required this.onCreate,
-    required this.onProfile,
     required this.onSettings,
     required this.onLogOut,
     required this.showLogo,
@@ -41,9 +40,8 @@ class DashboardHeader extends StatelessWidget {
   /// focus node live where the list is filtered.
   final Widget? search;
 
-  /// Account menu destinations and the end of the session, wired by the
+  /// Account menu destination and the end of the session, wired by the
   /// screen: chrome does not know routes or auth.
-  final VoidCallback onProfile;
   final VoidCallback onSettings;
   final VoidCallback onLogOut;
 
@@ -134,7 +132,6 @@ class DashboardHeader extends StatelessWidget {
                   email: email,
                   themeMode: themeMode,
                   onThemeModeChanged: onThemeModeChanged,
-                  onProfile: onProfile,
                   onSettings: onSettings,
                   onLogOut: onLogOut,
                 ),

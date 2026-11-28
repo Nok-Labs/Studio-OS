@@ -55,9 +55,7 @@ class DashboardScreen extends HookConsumerWidget {
     // the empty-state CTA.
     void createProject() {}
 
-    // Account menu. Profile and settings routes are not built yet, so these
-    // land on the not-found screen until they exist — no stub screens.
-    void openProfile() => context.push('/profile');
+    // Account menu. Settings carries the profile section.
     void openSettings() => context.push('/settings');
 
     Future<void> logOut() async {
@@ -102,7 +100,6 @@ class DashboardScreen extends HookConsumerWidget {
                       // at which point the logo moves into the rail/sidebar.
                       showLogo: true,
                       onCreate: createProject,
-                      onProfile: openProfile,
                       onSettings: openSettings,
                       onLogOut: logOut,
                       search: showChrome && size != WindowSize.compact

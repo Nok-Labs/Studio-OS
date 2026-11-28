@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:studio_os/core/errors/error_mapper.dart';
 import 'package:studio_os/features/auth/data/models/profile.dart';
 import 'package:studio_os/features/auth/data/repository/auth_repository.dart';
 
@@ -15,15 +16,21 @@ class ProfileController extends _$ProfileController {
     );
   }
 
-  Future<void> updateProfile(ProfileUpdateRequest request) async {
-    if (state.isLoading) return;
-    state = const AsyncValue.loading();
-
+  /// Saves changed fields and returns the failure, if any.
+  ///
+  /// Neither the loading nor the error state touches this provider: the profile
+  /// screen keeps rendering the form (and what the user typed) while the request
+  /// is in flight, and a failure comes back to be shown as a toast. Only a new
+  /// profile lands in state, so the rest of the app sees the update immediately.
+  Future<Failure?> updateProfile(ProfileUpdateRequest request) async {
     final result = await ref.read(authRepositoryProvider).updateMe(request);
 
-    state = result.fold(
-      ifLeft: (failure) => AsyncValue.error(failure, StackTrace.current),
-      ifRight: (profile) => AsyncValue.data(profile),
+    return result.fold(
+      ifLeft: (failure) => failure,
+      ifRight: (profile) {
+        state = AsyncValue.data(profile);
+        return null;
+      },
     );
   }
 }
