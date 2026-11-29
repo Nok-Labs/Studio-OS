@@ -296,7 +296,7 @@ $ProfileDataCopyWith<$Res> get data {
 /// @nodoc
 mixin _$ProfileData {
 
- String get id; String get email;@JsonKey(name: 'first_name') String? get firstName;@JsonKey(name: 'last_name') String? get lastName; String? get username;@JsonKey(name: 'display_name') String? get displayName;@JsonKey(name: 'avatar_url') String? get avatarUrl;@JsonKey(name: 'is_verified') bool get isVerified;
+ String get id; String get email;@JsonKey(name: 'first_name') String? get firstName;@JsonKey(name: 'last_name') String? get lastName; String? get username;@JsonKey(name: 'display_name') String? get displayName;@JsonKey(name: 'is_verified') bool get isVerified;
 /// Create a copy of ProfileData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -309,16 +309,16 @@ $ProfileDataCopyWith<ProfileData> get copyWith => _$ProfileDataCopyWithImpl<Prof
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileData&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.username, username) || other.username == username)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.isVerified, isVerified) || other.isVerified == isVerified));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileData&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.username, username) || other.username == username)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.isVerified, isVerified) || other.isVerified == isVerified));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,firstName,lastName,username,displayName,avatarUrl,isVerified);
+int get hashCode => Object.hash(runtimeType,id,email,firstName,lastName,username,displayName,isVerified);
 
 @override
 String toString() {
-  return 'ProfileData(id: $id, email: $email, firstName: $firstName, lastName: $lastName, username: $username, displayName: $displayName, avatarUrl: $avatarUrl, isVerified: $isVerified)';
+  return 'ProfileData(id: $id, email: $email, firstName: $firstName, lastName: $lastName, username: $username, displayName: $displayName, isVerified: $isVerified)';
 }
 
 
@@ -329,7 +329,7 @@ abstract mixin class $ProfileDataCopyWith<$Res>  {
   factory $ProfileDataCopyWith(ProfileData value, $Res Function(ProfileData) _then) = _$ProfileDataCopyWithImpl;
 @useResult
 $Res call({
- String id, String email,@JsonKey(name: 'first_name') String? firstName,@JsonKey(name: 'last_name') String? lastName, String? username,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'avatar_url') String? avatarUrl,@JsonKey(name: 'is_verified') bool isVerified
+ String id, String email,@JsonKey(name: 'first_name') String? firstName,@JsonKey(name: 'last_name') String? lastName, String? username,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'is_verified') bool isVerified
 });
 
 
@@ -346,7 +346,7 @@ class _$ProfileDataCopyWithImpl<$Res>
 
 /// Create a copy of ProfileData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? username = freezed,Object? displayName = freezed,Object? avatarUrl = freezed,Object? isVerified = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? username = freezed,Object? displayName = freezed,Object? isVerified = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -354,7 +354,6 @@ as String,firstName: freezed == firstName ? _self.firstName : firstName // ignor
 as String?,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String?,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
-as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,isVerified: null == isVerified ? _self.isVerified : isVerified // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
@@ -441,10 +440,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String email, @JsonKey(name: 'first_name')  String? firstName, @JsonKey(name: 'last_name')  String? lastName,  String? username, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'is_verified')  bool isVerified)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String email, @JsonKey(name: 'first_name')  String? firstName, @JsonKey(name: 'last_name')  String? lastName,  String? username, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'is_verified')  bool isVerified)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProfileData() when $default != null:
-return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.username,_that.displayName,_that.avatarUrl,_that.isVerified);case _:
+return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.username,_that.displayName,_that.isVerified);case _:
   return orElse();
 
 }
@@ -462,10 +461,10 @@ return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.userna
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String email, @JsonKey(name: 'first_name')  String? firstName, @JsonKey(name: 'last_name')  String? lastName,  String? username, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'is_verified')  bool isVerified)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String email, @JsonKey(name: 'first_name')  String? firstName, @JsonKey(name: 'last_name')  String? lastName,  String? username, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'is_verified')  bool isVerified)  $default,) {final _that = this;
 switch (_that) {
 case _ProfileData():
-return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.username,_that.displayName,_that.avatarUrl,_that.isVerified);case _:
+return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.username,_that.displayName,_that.isVerified);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -482,10 +481,10 @@ return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.userna
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String email, @JsonKey(name: 'first_name')  String? firstName, @JsonKey(name: 'last_name')  String? lastName,  String? username, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'is_verified')  bool isVerified)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String email, @JsonKey(name: 'first_name')  String? firstName, @JsonKey(name: 'last_name')  String? lastName,  String? username, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'is_verified')  bool isVerified)?  $default,) {final _that = this;
 switch (_that) {
 case _ProfileData() when $default != null:
-return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.username,_that.displayName,_that.avatarUrl,_that.isVerified);case _:
+return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.username,_that.displayName,_that.isVerified);case _:
   return null;
 
 }
@@ -497,7 +496,7 @@ return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.userna
 @JsonSerializable()
 
 class _ProfileData implements ProfileData {
-  const _ProfileData({required this.id, required this.email, @JsonKey(name: 'first_name') this.firstName, @JsonKey(name: 'last_name') this.lastName, this.username, @JsonKey(name: 'display_name') this.displayName, @JsonKey(name: 'avatar_url') this.avatarUrl, @JsonKey(name: 'is_verified') required this.isVerified});
+  const _ProfileData({required this.id, required this.email, @JsonKey(name: 'first_name') this.firstName, @JsonKey(name: 'last_name') this.lastName, this.username, @JsonKey(name: 'display_name') this.displayName, @JsonKey(name: 'is_verified') required this.isVerified});
   factory _ProfileData.fromJson(Map<String, dynamic> json) => _$ProfileDataFromJson(json);
 
 @override final  String id;
@@ -506,7 +505,6 @@ class _ProfileData implements ProfileData {
 @override@JsonKey(name: 'last_name') final  String? lastName;
 @override final  String? username;
 @override@JsonKey(name: 'display_name') final  String? displayName;
-@override@JsonKey(name: 'avatar_url') final  String? avatarUrl;
 @override@JsonKey(name: 'is_verified') final  bool isVerified;
 
 /// Create a copy of ProfileData
@@ -522,16 +520,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileData&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.username, username) || other.username == username)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.isVerified, isVerified) || other.isVerified == isVerified));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileData&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.username, username) || other.username == username)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.isVerified, isVerified) || other.isVerified == isVerified));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,firstName,lastName,username,displayName,avatarUrl,isVerified);
+int get hashCode => Object.hash(runtimeType,id,email,firstName,lastName,username,displayName,isVerified);
 
 @override
 String toString() {
-  return 'ProfileData(id: $id, email: $email, firstName: $firstName, lastName: $lastName, username: $username, displayName: $displayName, avatarUrl: $avatarUrl, isVerified: $isVerified)';
+  return 'ProfileData(id: $id, email: $email, firstName: $firstName, lastName: $lastName, username: $username, displayName: $displayName, isVerified: $isVerified)';
 }
 
 
@@ -542,7 +540,7 @@ abstract mixin class _$ProfileDataCopyWith<$Res> implements $ProfileDataCopyWith
   factory _$ProfileDataCopyWith(_ProfileData value, $Res Function(_ProfileData) _then) = __$ProfileDataCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String email,@JsonKey(name: 'first_name') String? firstName,@JsonKey(name: 'last_name') String? lastName, String? username,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'avatar_url') String? avatarUrl,@JsonKey(name: 'is_verified') bool isVerified
+ String id, String email,@JsonKey(name: 'first_name') String? firstName,@JsonKey(name: 'last_name') String? lastName, String? username,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'is_verified') bool isVerified
 });
 
 
@@ -559,7 +557,7 @@ class __$ProfileDataCopyWithImpl<$Res>
 
 /// Create a copy of ProfileData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? username = freezed,Object? displayName = freezed,Object? avatarUrl = freezed,Object? isVerified = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? username = freezed,Object? displayName = freezed,Object? isVerified = null,}) {
   return _then(_ProfileData(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -567,7 +565,6 @@ as String,firstName: freezed == firstName ? _self.firstName : firstName // ignor
 as String?,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String?,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
-as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,isVerified: null == isVerified ? _self.isVerified : isVerified // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
@@ -580,7 +577,7 @@ as bool,
 /// @nodoc
 mixin _$ProfileUpdateRequest {
 
-@JsonKey(name: 'first_name', includeIfNull: false) String? get firstName;@JsonKey(name: 'last_name', includeIfNull: false) String? get lastName;@JsonKey(name: 'display_name', includeIfNull: false) String? get displayName;@JsonKey(name: 'avatar_url', includeIfNull: false) String? get avatarUrl;
+@JsonKey(name: 'first_name', includeIfNull: false) String? get firstName;@JsonKey(name: 'last_name', includeIfNull: false) String? get lastName;@JsonKey(name: 'display_name', includeIfNull: false) String? get displayName;
 /// Create a copy of ProfileUpdateRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -593,16 +590,16 @@ $ProfileUpdateRequestCopyWith<ProfileUpdateRequest> get copyWith => _$ProfileUpd
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileUpdateRequest&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileUpdateRequest&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.displayName, displayName) || other.displayName == displayName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,firstName,lastName,displayName,avatarUrl);
+int get hashCode => Object.hash(runtimeType,firstName,lastName,displayName);
 
 @override
 String toString() {
-  return 'ProfileUpdateRequest(firstName: $firstName, lastName: $lastName, displayName: $displayName, avatarUrl: $avatarUrl)';
+  return 'ProfileUpdateRequest(firstName: $firstName, lastName: $lastName, displayName: $displayName)';
 }
 
 
@@ -613,7 +610,7 @@ abstract mixin class $ProfileUpdateRequestCopyWith<$Res>  {
   factory $ProfileUpdateRequestCopyWith(ProfileUpdateRequest value, $Res Function(ProfileUpdateRequest) _then) = _$ProfileUpdateRequestCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'first_name', includeIfNull: false) String? firstName,@JsonKey(name: 'last_name', includeIfNull: false) String? lastName,@JsonKey(name: 'display_name', includeIfNull: false) String? displayName,@JsonKey(name: 'avatar_url', includeIfNull: false) String? avatarUrl
+@JsonKey(name: 'first_name', includeIfNull: false) String? firstName,@JsonKey(name: 'last_name', includeIfNull: false) String? lastName,@JsonKey(name: 'display_name', includeIfNull: false) String? displayName
 });
 
 
@@ -630,12 +627,11 @@ class _$ProfileUpdateRequestCopyWithImpl<$Res>
 
 /// Create a copy of ProfileUpdateRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? firstName = freezed,Object? lastName = freezed,Object? displayName = freezed,Object? avatarUrl = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? firstName = freezed,Object? lastName = freezed,Object? displayName = freezed,}) {
   return _then(_self.copyWith(
 firstName: freezed == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
 as String?,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
-as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -721,10 +717,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'first_name', includeIfNull: false)  String? firstName, @JsonKey(name: 'last_name', includeIfNull: false)  String? lastName, @JsonKey(name: 'display_name', includeIfNull: false)  String? displayName, @JsonKey(name: 'avatar_url', includeIfNull: false)  String? avatarUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'first_name', includeIfNull: false)  String? firstName, @JsonKey(name: 'last_name', includeIfNull: false)  String? lastName, @JsonKey(name: 'display_name', includeIfNull: false)  String? displayName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProfileUpdateRequest() when $default != null:
-return $default(_that.firstName,_that.lastName,_that.displayName,_that.avatarUrl);case _:
+return $default(_that.firstName,_that.lastName,_that.displayName);case _:
   return orElse();
 
 }
@@ -742,10 +738,10 @@ return $default(_that.firstName,_that.lastName,_that.displayName,_that.avatarUrl
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'first_name', includeIfNull: false)  String? firstName, @JsonKey(name: 'last_name', includeIfNull: false)  String? lastName, @JsonKey(name: 'display_name', includeIfNull: false)  String? displayName, @JsonKey(name: 'avatar_url', includeIfNull: false)  String? avatarUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'first_name', includeIfNull: false)  String? firstName, @JsonKey(name: 'last_name', includeIfNull: false)  String? lastName, @JsonKey(name: 'display_name', includeIfNull: false)  String? displayName)  $default,) {final _that = this;
 switch (_that) {
 case _ProfileUpdateRequest():
-return $default(_that.firstName,_that.lastName,_that.displayName,_that.avatarUrl);case _:
+return $default(_that.firstName,_that.lastName,_that.displayName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -762,10 +758,10 @@ return $default(_that.firstName,_that.lastName,_that.displayName,_that.avatarUrl
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'first_name', includeIfNull: false)  String? firstName, @JsonKey(name: 'last_name', includeIfNull: false)  String? lastName, @JsonKey(name: 'display_name', includeIfNull: false)  String? displayName, @JsonKey(name: 'avatar_url', includeIfNull: false)  String? avatarUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'first_name', includeIfNull: false)  String? firstName, @JsonKey(name: 'last_name', includeIfNull: false)  String? lastName, @JsonKey(name: 'display_name', includeIfNull: false)  String? displayName)?  $default,) {final _that = this;
 switch (_that) {
 case _ProfileUpdateRequest() when $default != null:
-return $default(_that.firstName,_that.lastName,_that.displayName,_that.avatarUrl);case _:
+return $default(_that.firstName,_that.lastName,_that.displayName);case _:
   return null;
 
 }
@@ -777,13 +773,12 @@ return $default(_that.firstName,_that.lastName,_that.displayName,_that.avatarUrl
 @JsonSerializable()
 
 class _ProfileUpdateRequest implements ProfileUpdateRequest {
-  const _ProfileUpdateRequest({@JsonKey(name: 'first_name', includeIfNull: false) this.firstName, @JsonKey(name: 'last_name', includeIfNull: false) this.lastName, @JsonKey(name: 'display_name', includeIfNull: false) this.displayName, @JsonKey(name: 'avatar_url', includeIfNull: false) this.avatarUrl});
+  const _ProfileUpdateRequest({@JsonKey(name: 'first_name', includeIfNull: false) this.firstName, @JsonKey(name: 'last_name', includeIfNull: false) this.lastName, @JsonKey(name: 'display_name', includeIfNull: false) this.displayName});
   factory _ProfileUpdateRequest.fromJson(Map<String, dynamic> json) => _$ProfileUpdateRequestFromJson(json);
 
 @override@JsonKey(name: 'first_name', includeIfNull: false) final  String? firstName;
 @override@JsonKey(name: 'last_name', includeIfNull: false) final  String? lastName;
 @override@JsonKey(name: 'display_name', includeIfNull: false) final  String? displayName;
-@override@JsonKey(name: 'avatar_url', includeIfNull: false) final  String? avatarUrl;
 
 /// Create a copy of ProfileUpdateRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -798,16 +793,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileUpdateRequest&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileUpdateRequest&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.displayName, displayName) || other.displayName == displayName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,firstName,lastName,displayName,avatarUrl);
+int get hashCode => Object.hash(runtimeType,firstName,lastName,displayName);
 
 @override
 String toString() {
-  return 'ProfileUpdateRequest(firstName: $firstName, lastName: $lastName, displayName: $displayName, avatarUrl: $avatarUrl)';
+  return 'ProfileUpdateRequest(firstName: $firstName, lastName: $lastName, displayName: $displayName)';
 }
 
 
@@ -818,7 +813,7 @@ abstract mixin class _$ProfileUpdateRequestCopyWith<$Res> implements $ProfileUpd
   factory _$ProfileUpdateRequestCopyWith(_ProfileUpdateRequest value, $Res Function(_ProfileUpdateRequest) _then) = __$ProfileUpdateRequestCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'first_name', includeIfNull: false) String? firstName,@JsonKey(name: 'last_name', includeIfNull: false) String? lastName,@JsonKey(name: 'display_name', includeIfNull: false) String? displayName,@JsonKey(name: 'avatar_url', includeIfNull: false) String? avatarUrl
+@JsonKey(name: 'first_name', includeIfNull: false) String? firstName,@JsonKey(name: 'last_name', includeIfNull: false) String? lastName,@JsonKey(name: 'display_name', includeIfNull: false) String? displayName
 });
 
 
@@ -835,12 +830,11 @@ class __$ProfileUpdateRequestCopyWithImpl<$Res>
 
 /// Create a copy of ProfileUpdateRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? firstName = freezed,Object? lastName = freezed,Object? displayName = freezed,Object? avatarUrl = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? firstName = freezed,Object? lastName = freezed,Object? displayName = freezed,}) {
   return _then(_ProfileUpdateRequest(
 firstName: freezed == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
 as String?,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
-as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

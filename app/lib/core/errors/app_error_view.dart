@@ -198,11 +198,6 @@ class AppErrorView {
           title: 'Name too long',
           description: 'Names have a limit — try shortening it a little.',
         );
-      case 'invalid_avatar_url':
-        return const AppErrorView(
-          title: 'Avatar link not accepted',
-          description: 'The avatar must be a normal web link (http or https).',
-        );
       case 'validation_failed':
         final detailMsg = error.details != null && error.details!.isNotEmpty
             ? error.details!.map((d) => '${d.field}: ${d.code}').join(', ')

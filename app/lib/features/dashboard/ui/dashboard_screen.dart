@@ -36,10 +36,10 @@ class DashboardScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = ShadTheme.of(context).colorScheme;
 
-    // The one profile read: the header takes initials, and the empty-state
-    // profile card will reuse the same value.
+    // The one profile read: the header takes the identity, and the empty-state
+    // profile card keys off the same display name.
     final profile = ref.watch(profileProvider).value;
-    final initials = profile == null ? '' : initialsOf(profile);
+    final displayName = profile?.displayName?.trim() ?? '';
     final name = profile == null ? 'Your account' : displayNameOf(profile);
     final themeMode = ref.watch(themeModeProvider);
 
@@ -57,8 +57,7 @@ class DashboardScreen extends HookConsumerWidget {
 
     // The prompt is only for a loaded profile with no display name: nothing to
     // nag about while the profile is loading or failed.
-    final showProfilePrompt =
-        profile != null && (profile.displayName?.trim().isEmpty ?? true);
+    final showProfilePrompt = profile != null && displayName.isEmpty;
 
     // Single entry point for both create affordances: the header button and
     // the empty-state CTA.
@@ -99,7 +98,7 @@ class DashboardScreen extends HookConsumerWidget {
                     DashboardHeader(
                       size: size,
                       insets: insets,
-                      initials: initials,
+                      displayName: displayName,
                       name: name,
                       email: profile?.email ?? '',
                       themeMode: themeMode,

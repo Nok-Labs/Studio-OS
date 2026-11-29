@@ -5,14 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
-import 'package:studio_os/core/utils/initials.dart';
 import 'package:studio_os/core/presentation/toast/toast_extensions.dart';
 import 'package:studio_os/core/presentation/identity/user_avatar.dart';
 import 'package:studio_os/core/presentation/layout/window_size.dart';
 import 'package:studio_os/features/auth/data/models/profile.dart';
 import 'package:studio_os/features/auth/ui/profile/controllers/profile_controller.dart';
 
-/// Editable identity: names, display name, avatar URL.
+/// Editable identity: names and display name.
 ///
 /// The request only carries fields that actually changed — the server treats
 /// absent fields as "leave alone", so an untouched form can't clobber a field
@@ -32,14 +31,12 @@ class ProfileForm extends HookConsumerWidget {
     final displayName = useTextEditingController(
       text: profile.displayName ?? '',
     );
-    final avatarUrl = useTextEditingController(text: profile.avatarUrl ?? '');
 
     // Rebuild on keystrokes: the avatar preview and the dirty check both follow
     // the controllers.
     useValueListenable(firstName);
     useValueListenable(lastName);
-    useValueListenable(displayName);
-    final avatarValue = useValueListenable(avatarUrl).text.trim();
+    final displayNameValue = useValueListenable(displayName).text.trim();
 
     final saving = useState(false);
 
@@ -49,8 +46,7 @@ class ProfileForm extends HookConsumerWidget {
     final dirty =
         changed(firstName.text, profile.firstName) ||
         changed(lastName.text, profile.lastName) ||
-        changed(displayName.text, profile.displayName) ||
-        changed(avatarUrl.text, profile.avatarUrl);
+        changed(displayName.text, profile.displayName);
 
     Future<void> submit() async {
       if (saving.value) return;
@@ -65,9 +61,6 @@ class ProfileForm extends HookConsumerWidget {
             : null,
         displayName: changed(displayName.text, profile.displayName)
             ? displayName.text.trim()
-            : null,
-        avatarUrl: changed(avatarUrl.text, profile.avatarUrl)
-            ? (avatarUrl.text.trim().isEmpty ? null : avatarUrl.text.trim())
             : null,
       );
 
@@ -91,12 +84,7 @@ class ProfileForm extends HookConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Center(
-          child: _AvatarPreview(
-            initials: initialsOf(profile),
-            url: avatarValue,
-          ),
-        ),
+        Center(child: _AvatarPreview(displayName: displayNameValue)),
         const SizedBox(height: UIConstants.md),
         Center(
           child: Text(
@@ -153,15 +141,6 @@ class ProfileForm extends HookConsumerWidget {
           controller: displayName,
           enabled: !saving.value,
         ),
-        const SizedBox(height: UIConstants.md),
-
-        _TextRow(
-          id: 'avatarUrl',
-          label: 'Avatar URL',
-          controller: avatarUrl,
-          enabled: !saving.value,
-          keyboardType: TextInputType.url,
-        ),
         const SizedBox(height: UIConstants.xl),
 
         ShadButton(
@@ -183,14 +162,12 @@ class _TextRow extends StatelessWidget {
     required this.label,
     required this.controller,
     required this.enabled,
-    this.keyboardType,
   });
 
   final String id;
   final String label;
   final TextEditingController controller;
   final bool enabled;
-  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
@@ -199,35 +176,20 @@ class _TextRow extends StatelessWidget {
       label: Text(label),
       controller: controller,
       enabled: enabled,
-      keyboardType: keyboardType,
       textInputAction: TextInputAction.next,
     );
   }
 }
 
-/// Avatar preview: the URL when it loads, initials when it doesn't.
+/// Avatar preview: the generated glyph as the display name is typed, or the
+/// user icon until a display name exists.
 class _AvatarPreview extends StatelessWidget {
-  const _AvatarPreview({required this.initials, required this.url});
+  const _AvatarPreview({required this.displayName});
 
-  final String initials;
-  final String url;
+  final String displayName;
 
   @override
   Widget build(BuildContext context) {
-    // Only hand a complete http(s) URL to the network loader: a half-typed
-    // value would otherwise error on every keystroke.
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      return UserAvatar(initials: initials, size: 72);
-    }
-
-    return ClipOval(
-      child: Image.network(
-        url,
-        width: 72,
-        height: 72,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => UserAvatar(initials: initials, size: 72),
-      ),
-    );
+    return UserAvatar(displayName: displayName, size: 72);
   }
 }

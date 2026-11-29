@@ -16,7 +16,7 @@ import 'package:studio_os/core/theme/color_scheme.dart';
 class UserMenu extends StatefulWidget {
   const UserMenu({
     super.key,
-    required this.initials,
+    required this.displayName,
     required this.name,
     required this.email,
     required this.themeMode,
@@ -26,7 +26,8 @@ class UserMenu extends StatefulWidget {
     this.avatarSize = 36,
   });
 
-  final String initials;
+  /// Filled-in display name, used to seed the DiceBear avatar.
+  final String displayName;
 
   /// Identity line at the top of the menu; [email] is the muted second line.
   final String name;
@@ -85,7 +86,7 @@ class _UserMenuState extends State<UserMenu> {
               _Identity(
                 name: widget.name,
                 email: widget.email,
-                initials: widget.initials,
+                displayName: widget.displayName,
               ),
               Divider(height: 1, color: colors.border),
 
@@ -120,7 +121,7 @@ class _UserMenuState extends State<UserMenu> {
         ),
       ),
       child: UserAvatar(
-        initials: widget.initials,
+        displayName: widget.displayName,
         size: widget.avatarSize,
         onTap: _controller.toggle,
       ),
@@ -133,12 +134,12 @@ class _Identity extends StatelessWidget {
   const _Identity({
     required this.name,
     required this.email,
-    required this.initials,
+    required this.displayName,
   });
 
   final String name;
   final String email;
-  final String initials;
+  final String displayName;
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +150,7 @@ class _Identity extends StatelessWidget {
       padding: const EdgeInsets.all(UIConstants.sm),
       child: Row(
         children: [
-          UserAvatar(initials: initials, size: 32),
+          UserAvatar(displayName: displayName, size: 32),
           const SizedBox(width: UIConstants.sm),
           Expanded(
             child: Column(

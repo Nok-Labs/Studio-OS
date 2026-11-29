@@ -8,14 +8,14 @@ import 'package:studio_os/core/presentation/layout/window_size.dart';
 /// Dashboard top bar: wordmark on the left, create + avatar on the right.
 ///
 /// Stateless on purpose — the screen owns the single `profileProvider` read
-/// and passes [initials] down, so the bar stays reusable when the shell takes
+/// and passes the identity down, so the bar stays reusable when the shell takes
 /// over the chrome.
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({
     super.key,
     required this.size,
     required this.insets,
-    required this.initials,
+    required this.displayName,
     required this.name,
     required this.email,
     required this.themeMode,
@@ -31,7 +31,7 @@ class DashboardHeader extends StatelessWidget {
 
   final WindowSize size;
   final Insets insets;
-  final String initials;
+  final String displayName;
   final String name;
   final String email;
   final ThemeMode themeMode;
@@ -167,7 +167,7 @@ class DashboardHeader extends StatelessWidget {
                   ),
                 SizedBox(width: insets.stack),
                 UserMenu(
-                  initials: initials,
+                  displayName: displayName,
                   name: name,
                   email: email,
                   themeMode: themeMode,
