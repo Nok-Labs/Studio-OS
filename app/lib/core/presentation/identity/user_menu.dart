@@ -347,7 +347,7 @@ class _MenuRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: UIConstants.md,
-          vertical: UIConstants.md,
+          vertical: UIConstants.sm,
         ),
         child: Row(
           children: [
