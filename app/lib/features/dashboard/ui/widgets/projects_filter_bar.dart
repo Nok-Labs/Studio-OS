@@ -3,12 +3,11 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
 import 'package:studio_os/core/presentation/layout/responsive.dart';
 
-enum ProjectFilter { all, active, archived }
+enum ProjectFilter { all, draft, active, completed }
 
 /// Narrows the visible projects by status.
 ///
-/// Default is [ProjectFilter.active] — archived work is still there, just not
-/// shouting over the things that are moving.
+/// Defaults to [ProjectFilter.all] so newly created drafts are visible.
 class ProjectsFilterBar extends StatelessWidget {
   const ProjectsFilterBar({
     super.key,
@@ -31,8 +30,9 @@ class ProjectsFilterBar extends StatelessWidget {
             _FilterChip(
               label: switch (filter) {
                 ProjectFilter.all => 'All',
+                ProjectFilter.draft => 'Draft',
                 ProjectFilter.active => 'Active',
-                ProjectFilter.archived => 'Archived',
+                ProjectFilter.completed => 'Completed',
               },
               selected: value == filter,
               onTap: () => onChanged(filter),

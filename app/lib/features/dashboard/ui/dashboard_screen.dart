@@ -22,6 +22,7 @@ import 'package:studio_os/features/dashboard/ui/widgets/projects_no_results.dart
 import 'package:studio_os/features/dashboard/ui/widgets/projects_search_bar.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_skeleton.dart';
 import 'package:studio_os/features/projects/ui/controller/projects_controller.dart';
+import 'package:studio_os/features/projects/ui/widgets/create_project_launcher.dart';
 
 /// Landing screen after sign-in: the projects overview.
 ///
@@ -46,7 +47,7 @@ class DashboardScreen extends HookConsumerWidget {
     final rawQuery = useValueListenable(searchController).text.trim();
     final query = rawQuery.toLowerCase();
 
-    final filter = useState(ProjectFilter.active);
+    final filter = useState(ProjectFilter.all);
 
     final projects = ref.watch(projectsProvider).value;
     final hasProjects = projects != null && projects.isNotEmpty;
@@ -59,7 +60,7 @@ class DashboardScreen extends HookConsumerWidget {
 
     // Single entry point for both create affordances: the header button and
     // the empty-state CTA.
-    void createProject() {}
+    void createProject() => openCreateProject(context);
 
     // Account menu. Settings carries the profile section.
     void openSettings() => context.push('/settings');
@@ -210,13 +211,17 @@ class DashboardScreen extends HookConsumerWidget {
 
             final byStatus = switch (filter) {
               ProjectFilter.all => projects,
+              ProjectFilter.draft =>
+                projects
+                    .where((p) => p.status.toLowerCase() == 'draft')
+                    .toList(),
               ProjectFilter.active =>
                 projects
                     .where((p) => p.status.toLowerCase() == 'active')
                     .toList(),
-              ProjectFilter.archived =>
+              ProjectFilter.completed =>
                 projects
-                    .where((p) => p.status.toLowerCase() == 'archived')
+                    .where((p) => p.status.toLowerCase() == 'completed')
                     .toList(),
             };
 
@@ -240,9 +245,10 @@ class DashboardScreen extends HookConsumerWidget {
                   message: filtering
                       ? 'Nothing matches "$rawQuery". Try a different name or filter.'
                       : switch (filter) {
-                          ProjectFilter.active =>
-                            'No active projects. Check Archived or create a new one.',
-                          ProjectFilter.archived => 'No archived projects yet.',
+                          ProjectFilter.draft => 'No draft projects yet.',
+                          ProjectFilter.active => 'No active projects yet.',
+                          ProjectFilter.completed =>
+                            'No completed projects yet.',
                           ProjectFilter.all => 'No projects to show.',
                         },
                 ),
