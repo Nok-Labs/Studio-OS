@@ -30,8 +30,25 @@
 ## Flutter UI / Anti-over-engineering rules
 
 - **Reference standard**: `app/lib/features/auth` is the gold standard for UI and controllers. Keep widget trees flat, idiomatic, and minimal.
-- **Native Flutter & Shadcn first**: Never build bespoke micro-frameworks or custom layout pipelines. Do not roll custom sliding overlay managers using `TweenAnimationBuilder`, `Transform.translate`, `BackdropFilter`, and manual key listeners when Flutter or `shadcn_ui` primitives (`ShadDialog`, `showModalBottomSheet`, etc.) already exist.
+- **Offline Shadcn documentation**: The official docs site can be down. Full offline documentation and component examples are vendored locally in `docs/shadcn_ui/` (`docs/shadcn_ui/SKILL.md`, `docs/shadcn_ui/components/*.md`, `docs/shadcn_ui/guides/*.md`). Always check these before implementing UI.
+- **Native Flutter & Shadcn first**: Never build bespoke micro-frameworks or custom layout pipelines. Do not roll custom sliding overlay managers using `TweenAnimationBuilder`, `Transform.translate`, `BackdropFilter`, and manual key listeners when Flutter or `shadcn_ui` primitives already exist.
 - **Banned hover anti-pattern**: NEVER write a `StatefulWidget` + `MouseRegion` + `setState` + `_hovered` bool just to change colors on hover. Use native `InkWell(hoverColor: ...)`, `ShadButton`, or theme hover states.
 - **No prop-drilling pipes**: Avoid monolithic widget constructors with >5 arguments (e.g. passing 15 props into headers). Let child widgets read theme, session, or query state via Riverpod/hooks where consumed.
 - **No inline business logic in UI**: Keep `build()` and render helpers pure presentation. Sorting, status filtering, and query matching belong in Riverpod controllers/providers, not inline inside `_body()` or UI methods.
 - **No layout entrapment in leaf widgets**: Leaf presentation widgets (like empty states or badges) must never hardcode heavy outer padding (e.g. `UIConstants.xxl`) or forced `Center` that fights parent layout alignment and triggers viewport overflows.
+
+### Shadcn UI Component Mapping Cheat Sheet
+
+| UI Need | What to Use (`package:shadcn_ui`) | Local Guide / Docs | Banned Anti-Pattern |
+| :--- | :--- | :--- | :--- |
+| **Side sheet / Right drawer** | `showShadSheet(side: ShadSheetSide.right)` | `docs/shadcn_ui/components/sheet.md` | ❌ `TweenAnimationBuilder` + `Transform.translate` + `BackdropFilter` |
+| **Modal / Dialog** | `showShadDialog(...)` / `ShadDialog` | `docs/shadcn_ui/components/dialog.md` | ❌ Custom route barrier / gesture dismissers |
+| **Dropdown / Popover** | `ShadPopover` / `ShadContextMenu` | `docs/shadcn_ui/components/popover.md` | ❌ Custom `OverlayEntry` management |
+| **Tabs / Toggle Segment** | `ShadTabs` / `ShadToggleGroup.single` | `docs/shadcn_ui/components/tabs.md` | ❌ Custom `Row` of `AnimatedContainer` with manual state |
+| **Status / Filter Chips** | `ShadBadge` / `ShadButton.outline` | `docs/shadcn_ui/components/badge.md` | ❌ Custom chip widgets with `GestureDetector` |
+| **Card / Surface** | `ShadCard` | `docs/shadcn_ui/components/card.md` | ❌ `Container` + `MouseRegion` + `_hovered` bool |
+| **Form Inputs & Validation** | `ShadForm` + `ShadInputFormField` | `docs/shadcn_ui/components/form.md` | ❌ Bespoke `TextEditingController` validation loops |
+| **Multi-line Text** | `ShadTextarea` | `docs/shadcn_ui/components/textarea.md` | ❌ Unbounded raw `TextField(maxLines: null)` |
+| **Dividers & Separators** | `ShadSeparator` | `docs/shadcn_ui/components/separator.md` | ❌ Manual `Divider` or 1px colored containers |
+| **Toasts / Alerts** | `ShadToaster` / `ShadAlert` | `docs/shadcn_ui/components/alert.md` | ❌ Custom overlay snackbar wrappers |
+| **Icons** | `LucideIcons` (from `shadcn_ui`) | — | ❌ Mixing Material `Icons` |
