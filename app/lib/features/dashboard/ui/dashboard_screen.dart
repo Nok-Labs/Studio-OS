@@ -7,20 +7,21 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/errors/app_error_view.dart';
 import 'package:studio_os/core/presentation/feedback/error_state.dart';
-import 'package:studio_os/core/utils/initials.dart';
-import 'package:studio_os/core/providers/theme_provider.dart';
 import 'package:studio_os/core/presentation/layout/responsive.dart';
 import 'package:studio_os/core/presentation/layout/window_size.dart';
+import 'package:studio_os/core/providers/theme_provider.dart';
+import 'package:studio_os/core/utils/initials.dart';
 import 'package:studio_os/features/auth/controllers/session_controller.dart';
 import 'package:studio_os/features/auth/ui/profile/controllers/profile_controller.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/dashboard_header.dart';
-import 'package:studio_os/features/projects/ui/controller/projects_controller.dart';
+import 'package:studio_os/features/dashboard/ui/widgets/profile_prompt_card.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_empty_state.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_filter_bar.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_list.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_no_results.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_search_bar.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_skeleton.dart';
+import 'package:studio_os/features/projects/ui/controller/projects_controller.dart';
 
 /// Landing screen after sign-in: the projects overview.
 ///
@@ -50,6 +51,11 @@ class DashboardScreen extends HookConsumerWidget {
     final projects = ref.watch(projectsProvider).value;
     final hasProjects = projects != null && projects.isNotEmpty;
     final showChrome = hasProjects || query.isNotEmpty;
+
+    // The prompt is only for a loaded profile with no display name: nothing to
+    // nag about while the profile is loading or failed.
+    final showProfilePrompt =
+        profile != null && (profile.displayName?.trim().isEmpty ?? true);
 
     // Single entry point for both create affordances: the header button and
     // the empty-state CTA.
@@ -142,6 +148,9 @@ class DashboardScreen extends HookConsumerWidget {
                             query,
                             rawQuery,
                             filter.value,
+                            showProfilePrompt
+                                ? ProfilePromptCard(onTap: openSettings)
+                                : null,
                           ),
                         ],
                       ),
@@ -165,6 +174,7 @@ class DashboardScreen extends HookConsumerWidget {
     String query,
     String rawQuery,
     ProjectFilter filter,
+    Widget? profilePrompt,
   ) {
     return ref
         .watch(projectsProvider)
@@ -187,6 +197,7 @@ class DashboardScreen extends HookConsumerWidget {
                 child: ProjectsEmptyState(
                   insets: insets,
                   onCreate: onCreate,
+                  footer: profilePrompt,
                   // Upper third on phones: reads as a screen with a job, not
                   // a splash screen, and stays in thumb reach.
                   alignment: size == WindowSize.compact
