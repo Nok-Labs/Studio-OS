@@ -1,7 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:studio_os/features/projects/data/models/project.dart';
-import 'package:studio_os/features/projects/data/sample_projects.dart';
 import 'package:studio_os/features/projects/data/repository/project_repository.dart';
 
 part 'projects_controller.g.dart';
@@ -13,9 +11,6 @@ part 'projects_controller.g.dart';
 class ProjectsController extends _$ProjectsController {
   @override
   Future<List<ProjectData>> build() async {
-    // Design fixtures, debug only. See `sample_projects.dart`.
-    if (kDebugMode && previewProjects) return _sorted(sampleProjects());
-
     final result = await ref.read(projectRepositoryProvider).listProjects();
 
     return result.fold(
@@ -36,23 +31,6 @@ class ProjectsController extends _$ProjectsController {
           : trimmedSummary,
     );
 
-    // Debug fixtures never hit the network; keep the flow working locally.
-    if (kDebugMode && previewProjects) {
-      final now = DateTime.now();
-      final project = ProjectData(
-        id: 'local_${now.microsecondsSinceEpoch}',
-        ownerId: 'preview',
-        name: request.name,
-        summary: request.summary,
-        status: 'active',
-        createdAt: now,
-        updatedAt: now,
-      );
-      final current = state.value ?? const <ProjectData>[];
-      state = AsyncValue.data(_sorted([project, ...current]));
-      return;
-    }
-
     final result = await ref
         .read(projectRepositoryProvider)
         .createProject(request);
@@ -67,12 +45,6 @@ class ProjectsController extends _$ProjectsController {
   }
 
   Future<void> deleteProject(String id) async {
-    if (kDebugMode && previewProjects) {
-      final current = state.value ?? const <ProjectData>[];
-      state = AsyncValue.data(current.where((p) => p.id != id).toList());
-      return;
-    }
-
     final result = await ref.read(projectRepositoryProvider).deleteProject(id);
 
     result.fold(

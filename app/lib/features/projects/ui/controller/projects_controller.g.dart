@@ -43,7 +43,7 @@ final class ProjectsControllerProvider
 }
 
 String _$projectsControllerHash() =>
-    r'a57a70cd4a23faa7e59a2ace442cc868208785a7';
+    r'2d870f852125e6388ede2109821f97891744e97b';
 
 /// The signed-in user's project list. AutoDispose on purpose: it is
 /// screen-scoped, so it refetches on mount and is refreshed with
