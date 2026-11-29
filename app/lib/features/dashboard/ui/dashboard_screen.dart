@@ -64,8 +64,9 @@ class DashboardScreen extends HookConsumerWidget {
     // the empty-state CTA.
     void createProject() => openCreateProject(context);
 
-    // Account menu. Settings carries the profile section.
-    void openSettings() => context.push('/settings');
+    // Account menu. Settings carries the profile section. `go` keeps the
+    // dashboard mounted under the wide settings pane.
+    void openSettings() => context.goNamed('settings');
 
     Future<void> logOut() async {
       await ref.read(sessionProvider.notifier).logOut();
