@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -39,8 +41,14 @@ class SettingsOverlay extends StatelessWidget {
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: onClose,
-                      child: ColoredBox(
-                        color: Color.fromRGBO(0, 0, 0, 0.35 * progress),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(
+                          sigmaX: 4 * progress,
+                          sigmaY: 4 * progress,
+                        ),
+                        child: ColoredBox(
+                          color: Color.fromRGBO(0, 0, 0, 0.35 * progress),
+                        ),
                       ),
                     ),
                   ),
