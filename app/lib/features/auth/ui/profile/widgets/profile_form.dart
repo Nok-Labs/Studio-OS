@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
-import 'package:studio_os/core/presentation/identity/initials.dart';
+import 'package:studio_os/core/utils/initials.dart';
 import 'package:studio_os/core/presentation/toast/toast_extensions.dart';
 import 'package:studio_os/core/presentation/identity/user_avatar.dart';
 import 'package:studio_os/core/presentation/layout/window_size.dart';

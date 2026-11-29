@@ -7,7 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/errors/app_error_view.dart';
 import 'package:studio_os/core/presentation/feedback/error_state.dart';
-import 'package:studio_os/core/presentation/identity/initials.dart';
+import 'package:studio_os/core/utils/initials.dart';
 import 'package:studio_os/core/providers/theme_provider.dart';
 import 'package:studio_os/core/presentation/layout/responsive.dart';
 import 'package:studio_os/core/presentation/layout/window_size.dart';
