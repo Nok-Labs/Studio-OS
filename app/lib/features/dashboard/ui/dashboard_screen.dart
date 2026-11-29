@@ -21,6 +21,7 @@ import 'package:studio_os/features/dashboard/ui/widgets/projects_list.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_no_results.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_search_bar.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_skeleton.dart';
+import 'package:studio_os/features/projects/data/models/project.dart';
 import 'package:studio_os/features/projects/ui/controller/projects_controller.dart';
 import 'package:studio_os/features/projects/ui/widgets/create_project_launcher.dart';
 
@@ -49,7 +50,8 @@ class DashboardScreen extends HookConsumerWidget {
 
     final filter = useState(ProjectFilter.all);
 
-    final projects = ref.watch(projectsProvider).value;
+    final projectsAsync = ref.watch(projectsProvider);
+    final projects = projectsAsync.value;
     final hasProjects = projects != null && projects.isNotEmpty;
     final showChrome = hasProjects || query.isNotEmpty;
 
@@ -149,6 +151,7 @@ class DashboardScreen extends HookConsumerWidget {
                                 slivers: [
                                   _body(
                                     ref,
+                                    projectsAsync,
                                     size,
                                     insets,
                                     createProject,
@@ -166,6 +169,7 @@ class DashboardScreen extends HookConsumerWidget {
                               slivers: [
                                 _body(
                                   ref,
+                                  projectsAsync,
                                   size,
                                   insets,
                                   createProject,
@@ -192,6 +196,7 @@ class DashboardScreen extends HookConsumerWidget {
   /// Every branch is a sliver, so all four states share one scroll view.
   Widget _body(
     WidgetRef ref,
+    AsyncValue<List<ProjectData>> projectsAsync,
     WindowSize size,
     Insets insets,
     VoidCallback onCreate,
@@ -200,85 +205,78 @@ class DashboardScreen extends HookConsumerWidget {
     ProjectFilter filter,
     Widget? profilePrompt,
   ) {
-    return ref
-        .watch(projectsProvider)
-        .when(
-          loading: () => ProjectsSkeleton(insets: insets),
+    return projectsAsync.when(
+      loading: () => ProjectsSkeleton(insets: insets),
 
-          error: (error, _) => SliverFillRemaining(
+      error: (error, _) => SliverFillRemaining(
+        hasScrollBody: false,
+        child: ErrorState(
+          title: 'Couldn’t load your projects',
+          message: AppErrorView.from(error).description,
+          onRetry: () => ref.invalidate(projectsProvider),
+        ),
+      ),
+
+      data: (projects) {
+        if (projects.isEmpty) {
+          return SliverFillRemaining(
             hasScrollBody: false,
-            child: ErrorState(
-              title: 'Couldn’t load your projects',
-              message: AppErrorView.from(error).description,
-              onRetry: () => ref.invalidate(projectsProvider),
+            child: ProjectsEmptyState(
+              insets: insets,
+              onCreate: onCreate,
+              footer: profilePrompt,
+              // Upper third on phones: reads as a screen with a job, not
+              // a splash screen, and stays in thumb reach.
+              alignment: size == WindowSize.compact
+                  ? const Alignment(0, -0.35)
+                  : Alignment.center,
             ),
-          ),
+          );
+        }
 
-          data: (projects) {
-            if (projects.isEmpty) {
-              return SliverFillRemaining(
-                hasScrollBody: false,
-                child: ProjectsEmptyState(
-                  insets: insets,
-                  onCreate: onCreate,
-                  footer: profilePrompt,
-                  // Upper third on phones: reads as a screen with a job, not
-                  // a splash screen, and stays in thumb reach.
-                  alignment: size == WindowSize.compact
-                      ? const Alignment(0, -0.35)
-                      : Alignment.center,
-                ),
-              );
-            }
+        final byStatus = switch (filter) {
+          ProjectFilter.all => projects,
+          ProjectFilter.draft =>
+            projects.where((p) => p.status.toLowerCase() == 'draft').toList(),
+          ProjectFilter.active =>
+            projects.where((p) => p.status.toLowerCase() == 'active').toList(),
+          ProjectFilter.completed =>
+            projects
+                .where((p) => p.status.toLowerCase() == 'completed')
+                .toList(),
+        };
 
-            final byStatus = switch (filter) {
-              ProjectFilter.all => projects,
-              ProjectFilter.draft =>
-                projects
-                    .where((p) => p.status.toLowerCase() == 'draft')
-                    .toList(),
-              ProjectFilter.active =>
-                projects
-                    .where((p) => p.status.toLowerCase() == 'active')
-                    .toList(),
-              ProjectFilter.completed =>
-                projects
-                    .where((p) => p.status.toLowerCase() == 'completed')
-                    .toList(),
-            };
+        final filtered = query.isEmpty
+            ? byStatus
+            : byStatus
+                  .where(
+                    (p) =>
+                        p.name.toLowerCase().contains(query) ||
+                        (p.summary ?? '').toLowerCase().contains(query),
+                  )
+                  .toList();
 
-            final filtered = query.isEmpty
-                ? byStatus
-                : byStatus
-                      .where(
-                        (p) =>
-                            p.name.toLowerCase().contains(query) ||
-                            (p.summary ?? '').toLowerCase().contains(query),
-                      )
-                      .toList();
+        if (filtered.isEmpty) {
+          final filtering = query.isNotEmpty;
+          return SliverFillRemaining(
+            hasScrollBody: false,
+            child: ProjectsNoResults(
+              insets: insets,
+              title: filtering ? 'No projects found' : 'No projects here',
+              message: filtering
+                  ? 'Nothing matches "$rawQuery". Try a different name or filter.'
+                  : switch (filter) {
+                      ProjectFilter.draft => 'No draft projects yet.',
+                      ProjectFilter.active => 'No active projects yet.',
+                      ProjectFilter.completed => 'No completed projects yet.',
+                      ProjectFilter.all => 'No projects to show.',
+                    },
+            ),
+          );
+        }
 
-            if (filtered.isEmpty) {
-              final filtering = query.isNotEmpty;
-              return SliverFillRemaining(
-                hasScrollBody: false,
-                child: ProjectsNoResults(
-                  insets: insets,
-                  title: filtering ? 'No projects found' : 'No projects here',
-                  message: filtering
-                      ? 'Nothing matches "$rawQuery". Try a different name or filter.'
-                      : switch (filter) {
-                          ProjectFilter.draft => 'No draft projects yet.',
-                          ProjectFilter.active => 'No active projects yet.',
-                          ProjectFilter.completed =>
-                            'No completed projects yet.',
-                          ProjectFilter.all => 'No projects to show.',
-                        },
-                ),
-              );
-            }
-
-            return ProjectsList(projects: filtered, size: size, insets: insets);
-          },
-        );
+        return ProjectsList(projects: filtered, size: size, insets: insets);
+      },
+    );
   }
 }
