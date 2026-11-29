@@ -108,6 +108,7 @@ class DashboardScreen extends HookConsumerWidget {
                       onCreate: createProject,
                       onSettings: openSettings,
                       onLogOut: logOut,
+                      onHome: () => context.goNamed('dashboard'),
                       search: showChrome && size != WindowSize.compact
                           ? ProjectsSearchBar(
                               controller: searchController,
