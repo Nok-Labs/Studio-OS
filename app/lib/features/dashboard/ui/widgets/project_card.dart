@@ -1,88 +1,106 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
-import 'package:studio_os/core/theme/color_scheme.dart';
+import 'package:studio_os/core/constants/constants.dart';
+import 'package:studio_os/features/dashboard/ui/widgets/project_status_badge.dart';
 import 'package:studio_os/features/projects/data/models/project.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 /// One project in the overview grid.
 ///
-/// The banner is decorative identity, not content: seeded by project id so it
-/// stays stable across renames, and cheap to render when the list grows.
-class ProjectCard extends StatelessWidget {
-  const ProjectCard({super.key, required this.project});
+/// Hover/click styling is active now; tap is a no-op until the project detail
+/// screen exists.
+class ProjectCard extends StatefulWidget {
+  const ProjectCard({super.key, required this.project, this.onTap});
 
   final ProjectData project;
+  final VoidCallback? onTap;
+
+  @override
+  State<ProjectCard> createState() => _ProjectCardState();
+}
+
+class _ProjectCardState extends State<ProjectCard> {
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = ShadTheme.of(context).colorScheme;
-    final summary = project.summary?.trim() ?? '';
-
+    final summary = widget.project.summary?.trim() ?? '';
     final radius = ShadTheme.of(context).radius;
+    final background = _hovered ? colors.muted : colors.card;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.card,
-        border: Border.all(color: colors.border),
-        borderRadius: radius,
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _ProjectBanner(seed: project.id),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      project.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colors.cardForeground,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Expanded(
-                      child: summary.isEmpty
-                          ? const SizedBox.shrink()
-                          : Text(
-                              summary,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.mutedForeground,
-                                height: 1.4,
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          decoration: BoxDecoration(
+            color: background,
+            border: Border.all(color: colors.border),
+            borderRadius: radius,
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _ProjectBanner(seed: widget.project.id),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(UIConstants.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.project.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: colors.cardForeground,
+                          ),
+                        ),
+                        const SizedBox(height: UIConstants.xs),
+                        Expanded(
+                          child: Text(
+                            summary.isEmpty ? 'No summary yet' : summary,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.mutedForeground,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: UIConstants.sm),
+                        Row(
+                          children: [
+                            ProjectStatusBadge(status: widget.project.status),
+                            const Spacer(),
+                            Flexible(
+                              child: Text(
+                                'Updated ${timeago.format(widget.project.updatedAt)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colors.mutedForeground,
+                                ),
                               ),
                             ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        if (project.status.toLowerCase() != 'active')
-                          _StatusPill(status: project.status)
-                        else
-                          const SizedBox.shrink(),
-                        const Spacer(),
-                        Text(
-                          'Updated ${timeago.format(project.updatedAt)}',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colors.mutedForeground,
-                          ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -130,37 +148,6 @@ class _BannerFallback extends StatelessWidget {
             HSLColor.fromAHSL(1, hue, 0.35, 0.85).toColor(),
             HSLColor.fromAHSL(1, (hue + 28) % 360, 0.40, 0.78).toColor(),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.status});
-
-  final String status;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = ShadTheme.of(context).colorScheme;
-    final label = status.isEmpty ? 'active' : status;
-    final archived = label.toLowerCase() == 'archived';
-
-    final fg = archived ? colors.mutedForeground : colors.primary;
-    final bg = archived ? colors.muted : colors.brandSurface;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label[0].toUpperCase() + label.substring(1),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: fg,
-          fontWeight: FontWeight.w500,
         ),
       ),
     );

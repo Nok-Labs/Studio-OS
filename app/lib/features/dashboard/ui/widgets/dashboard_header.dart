@@ -26,6 +26,7 @@ class DashboardHeader extends StatelessWidget {
     required this.onHome,
     required this.showLogo,
     this.search,
+    this.onRefresh,
   });
 
   final WindowSize size;
@@ -40,6 +41,10 @@ class DashboardHeader extends StatelessWidget {
   /// Optional search field. Owned by the screen so query state and the Ctrl+K
   /// focus node live where the list is filtered.
   final Widget? search;
+
+  /// Refreshes the project list. Shown on medium+ where pull-to-refresh is not
+  /// the primary gesture.
+  final VoidCallback? onRefresh;
 
   /// Account menu destination and the end of the session, wired by the
   /// screen: chrome does not know routes or auth.
@@ -123,6 +128,19 @@ class DashboardHeader extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (onRefresh != null && size != WindowSize.compact) ...[
+                  ShadTooltip(
+                    builder: (context) => const Text('Refresh projects'),
+                    child: ShadIconButton.ghost(
+                      onPressed: onRefresh,
+                      width: 36,
+                      height: 36,
+                      iconSize: 18,
+                      icon: const Icon(LucideIcons.refreshCw),
+                    ),
+                  ),
+                  SizedBox(width: insets.stack),
+                ],
                 if (size == WindowSize.compact)
                   // Icon-only: the tooltip is the label.
                   ShadTooltip(

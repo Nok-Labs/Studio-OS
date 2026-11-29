@@ -107,6 +107,7 @@ class DashboardScreen extends HookConsumerWidget {
                       // at which point the logo moves into the rail/sidebar.
                       showLogo: true,
                       onCreate: createProject,
+                      onRefresh: () => ref.refresh(projectsProvider.future),
                       onSettings: openSettings,
                       onLogOut: logOut,
                       onHome: () => context.goNamed('dashboard'),
@@ -140,22 +141,43 @@ class DashboardScreen extends HookConsumerWidget {
                         onChanged: (v) => filter.value = v,
                       ),
                     Expanded(
-                      child: CustomScrollView(
-                        slivers: [
-                          _body(
-                            ref,
-                            size,
-                            insets,
-                            createProject,
-                            query,
-                            rawQuery,
-                            filter.value,
-                            showProfilePrompt
-                                ? ProfilePromptCard(onTap: openSettings)
-                                : null,
-                          ),
-                        ],
-                      ),
+                      child: size == WindowSize.compact
+                          ? RefreshIndicator(
+                              onRefresh: () =>
+                                  ref.refresh(projectsProvider.future),
+                              child: CustomScrollView(
+                                slivers: [
+                                  _body(
+                                    ref,
+                                    size,
+                                    insets,
+                                    createProject,
+                                    query,
+                                    rawQuery,
+                                    filter.value,
+                                    showProfilePrompt
+                                        ? ProfilePromptCard(onTap: openSettings)
+                                        : null,
+                                  ),
+                                ],
+                              ),
+                            )
+                          : CustomScrollView(
+                              slivers: [
+                                _body(
+                                  ref,
+                                  size,
+                                  insets,
+                                  createProject,
+                                  query,
+                                  rawQuery,
+                                  filter.value,
+                                  showProfilePrompt
+                                      ? ProfilePromptCard(onTap: openSettings)
+                                      : null,
+                                ),
+                              ],
+                            ),
                     ),
                   ],
                 ),

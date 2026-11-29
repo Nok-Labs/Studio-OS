@@ -127,7 +127,7 @@ class _ProjectGroup extends StatelessWidget {
           itemCount: projects.length,
           separatorBuilder: (_, _) => SizedBox(height: insets.stack),
           itemBuilder: (context, index) =>
-              ProjectCard(project: projects[index]),
+              ProjectCard(project: projects[index], onTap: () {}),
         ),
       );
     }
@@ -142,7 +142,8 @@ class _ProjectGroup extends StatelessWidget {
           crossAxisSpacing: insets.stack,
         ),
         itemCount: projects.length,
-        itemBuilder: (context, index) => ProjectCard(project: projects[index]),
+        itemBuilder: (context, index) =>
+            ProjectCard(project: projects[index], onTap: () {}),
       ),
     );
   }
