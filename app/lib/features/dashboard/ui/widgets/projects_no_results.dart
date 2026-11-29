@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
-import 'package:studio_os/core/presentation/responsive.dart';
+import 'package:studio_os/core/presentation/layout/responsive.dart';
 
 /// Empty result for a filtered view — search, status filter, anything that
 /// narrows a list that otherwise has items.

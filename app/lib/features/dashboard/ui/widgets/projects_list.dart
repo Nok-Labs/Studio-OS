@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
-import 'package:studio_os/core/presentation/responsive.dart';
-import 'package:studio_os/core/presentation/window_size.dart';
+import 'package:studio_os/core/presentation/layout/responsive.dart';
+import 'package:studio_os/core/presentation/layout/window_size.dart';
 import 'package:studio_os/features/projects/data/models/project.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/project_card.dart';
 

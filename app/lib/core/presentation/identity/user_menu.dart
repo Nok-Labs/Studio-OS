@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
-import 'package:studio_os/core/presentation/user_avatar.dart';
+import 'package:studio_os/core/presentation/identity/user_avatar.dart';
 import 'package:studio_os/core/theme/color_scheme.dart';
 
 /// The avatar, with the account menu hanging off it.

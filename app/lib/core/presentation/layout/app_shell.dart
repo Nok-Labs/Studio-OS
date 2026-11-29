@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studio_os/core/constants/constants.dart';
-import 'package:studio_os/core/presentation/window_size.dart';
+import 'package:studio_os/core/presentation/layout/window_size.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.child, this.location = ''});

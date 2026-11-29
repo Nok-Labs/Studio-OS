@@ -4,8 +4,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
 import 'package:studio_os/core/errors/app_error_view.dart';
-import 'package:studio_os/core/presentation/responsive.dart';
-import 'package:studio_os/core/presentation/window_size.dart';
+import 'package:studio_os/core/presentation/layout/responsive.dart';
+import 'package:studio_os/core/presentation/layout/window_size.dart';
 import 'package:studio_os/features/auth/ui/profile/controllers/profile_controller.dart';
 import 'package:studio_os/features/auth/ui/profile/widgets/profile_form.dart';
 

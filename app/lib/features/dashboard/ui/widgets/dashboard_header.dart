@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
-import 'package:studio_os/core/presentation/responsive.dart';
-import 'package:studio_os/core/presentation/user_menu.dart';
-import 'package:studio_os/core/presentation/window_size.dart';
+import 'package:studio_os/core/presentation/layout/responsive.dart';
+import 'package:studio_os/core/presentation/identity/user_menu.dart';
+import 'package:studio_os/core/presentation/layout/window_size.dart';
 
 /// Dashboard top bar: wordmark on the left, create + avatar on the right.
 ///

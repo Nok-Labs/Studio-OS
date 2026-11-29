@@ -1,4 +1,4 @@
-import 'package:studio_os/core/presentation/window_size.dart';
+import 'package:studio_os/core/presentation/layout/window_size.dart';
 
 /// Spacing tokens that breathe with the window.
 ///

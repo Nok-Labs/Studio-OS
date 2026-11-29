@@ -75,7 +75,7 @@ class MainApp extends ConsumerWidget {
 
     return ShadApp.router(
       title: 'Studio',
-      debugShowCheckedModeBanner: true,
+      //debugShowCheckedModeBanner: true,
 
       //===================================
       // THEME INJECTION
