@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
 import 'package:studio_os/core/presentation/feedback/empty_state.dart';
+import 'package:studio_os/core/presentation/feedback/state_illustration.dart';
 import 'package:studio_os/core/presentation/layout/responsive.dart';
 
 /// First-run block: say what a project is, then get one created.
@@ -37,7 +38,7 @@ class ProjectsEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               EmptyState(
-                icon: LucideIcons.folderPlus,
+                illustration: const StateIllustration(name: 'empty', size: 280),
                 title: 'Start your first project',
                 message:
                     'Projects hold the tasks and the people working on them.',

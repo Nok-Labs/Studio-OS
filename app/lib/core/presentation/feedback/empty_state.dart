@@ -3,16 +3,27 @@ import 'package:studio_os/core/constants/constants.dart';
 
 /// Centred "nothing here yet" block: a mark, a headline, one line of copy and
 /// an optional action.
+///
+/// The mark is either a small outlined [icon] or a full-colour [illustration];
+/// pass one, not both.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
-    required this.icon,
+    this.icon,
+    this.illustration,
     required this.title,
     required this.message,
     this.action,
-  });
+  }) : assert(
+         icon != null || illustration != null,
+         'EmptyState needs an icon or an illustration',
+       );
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// Replaces the icon circle when the state has real artwork.
+  final Widget? illustration;
+
   final String title;
   final String message;
 
@@ -33,15 +44,18 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest,
-                shape: BoxShape.circle,
+            if (illustration != null)
+              illustration!
+            else
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 32, color: colors.onSurfaceVariant),
               ),
-              child: Icon(icon, size: 32, color: colors.onSurfaceVariant),
-            ),
             const SizedBox(height: UIConstants.lg),
 
             Text(

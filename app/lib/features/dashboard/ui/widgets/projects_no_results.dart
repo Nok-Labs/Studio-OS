@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
+import 'package:studio_os/core/presentation/feedback/state_illustration.dart';
 import 'package:studio_os/core/presentation/layout/responsive.dart';
 
 /// Empty result for a filtered view — search, status filter, anything that
@@ -14,13 +15,11 @@ class ProjectsNoResults extends StatelessWidget {
     required this.insets,
     required this.title,
     required this.message,
-    this.icon = LucideIcons.searchX,
   });
 
   final Insets insets;
   final String title;
   final String message;
-  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +34,7 @@ class ProjectsNoResults extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 32, color: colors.mutedForeground),
+              const StateIllustration(name: 'no_results'),
               const SizedBox(height: UIConstants.md),
               Text(
                 title,
