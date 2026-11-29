@@ -6,10 +6,6 @@ import 'package:studio_os/core/presentation/layout/responsive.dart';
 import 'package:studio_os/core/presentation/layout/window_size.dart';
 import 'package:studio_os/core/theme/color_scheme.dart';
 
-const double _headerHeight = 52;
-const double _railWidth = 200;
-const double _contentMaxWidth = 560;
-
 /// Settings surface.
 ///
 /// Wide screens render a settings-local rail beside the section. Compact
@@ -40,7 +36,6 @@ class SettingsScreen extends StatelessWidget {
         final insets = Insets.of(
           isCompact ? WindowSize.compact : WindowSize.medium,
         );
-        final close = onClose ?? () => closeSettings(context);
 
         return Scaffold(
           backgroundColor: colors.background,
@@ -49,7 +44,7 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               children: [
                 SizedBox(
-                  height: _headerHeight,
+                  height: 52,
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: insets.page),
                     child: Row(
@@ -64,7 +59,7 @@ class SettingsScreen extends StatelessWidget {
                             icon: Icon(
                               isCompact ? LucideIcons.arrowLeft : LucideIcons.x,
                             ),
-                            onPressed: close,
+                            onPressed: onClose ?? () => closeSettings(context),
                           ),
                         ),
                         SizedBox(width: insets.stack),
@@ -101,7 +96,7 @@ class SettingsScreen extends StatelessWidget {
                                 child: Center(
                                   child: ConstrainedBox(
                                     constraints: const BoxConstraints(
-                                      maxWidth: _contentMaxWidth,
+                                      maxWidth: 560,
                                     ),
                                     child: sectionContent,
                                   ),
@@ -128,7 +123,7 @@ class _SettingsRail extends StatelessWidget {
     final colors = ShadTheme.of(context).colorScheme;
 
     return Container(
-      width: _railWidth,
+      width: 200,
       decoration: BoxDecoration(
         color: colors.muted.withValues(alpha: 0.25),
         border: Border(right: BorderSide(color: colors.border)),
