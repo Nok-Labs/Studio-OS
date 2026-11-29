@@ -1,41 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
+import 'package:studio_os/core/presentation/chrome/app_header.dart';
 import 'package:studio_os/core/presentation/layout/responsive.dart';
 import 'package:studio_os/core/presentation/layout/window_size.dart';
 import 'package:studio_os/core/theme/color_scheme.dart';
 
-/// Settings surface.
+/// Settings screen.
 ///
 /// Wide screens render a settings-local rail beside the section. Compact
-/// screens render the section directly. The shell owns the wide pane; this
-/// screen only owns its own header and content layout.
+/// screens render the section directly. The top chrome ([AppHeader]) carries
+/// the brand wordmark which navigates back to home on tap.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({
-    super.key,
-    required this.sectionContent,
-    this.compact = false,
-    this.onClose,
-  });
+  const SettingsScreen({super.key, required this.sectionContent});
 
   final Widget sectionContent;
-  final bool compact;
-  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final colors = ShadTheme.of(context).colorScheme;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isCompact =
-            compact ||
-            windowSizeFor(constraints.maxWidth) == WindowSize.compact;
-        final insets = Insets.of(
-          isCompact ? WindowSize.compact : WindowSize.medium,
-        );
+        final size = windowSizeFor(constraints.maxWidth);
+        final isCompact = size == WindowSize.compact;
+        final insets = Insets.of(size);
 
         return Scaffold(
           backgroundColor: colors.background,
@@ -43,31 +32,7 @@ class SettingsScreen extends StatelessWidget {
             bottom: false,
             child: Column(
               children: [
-                SizedBox(
-                  height: 52,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: insets.page),
-                    child: Row(
-                      children: [
-                        ShadTooltip(
-                          builder: (context) =>
-                              Text(isCompact ? 'Back' : 'Close settings'),
-                          child: ShadIconButton.ghost(
-                            width: 32,
-                            height: 32,
-                            iconSize: 18,
-                            icon: Icon(
-                              isCompact ? LucideIcons.arrowLeft : LucideIcons.x,
-                            ),
-                            onPressed: onClose ?? () => closeSettings(context),
-                          ),
-                        ),
-                        SizedBox(width: insets.stack),
-                        Text('Settings', style: theme.textTheme.titleMedium),
-                      ],
-                    ),
-                  ),
-                ),
+                AppHeader(size: size, insets: insets),
                 Divider(height: 1, color: colors.border),
                 Expanded(
                   child: isCompact
@@ -179,14 +144,5 @@ class _SettingsRail extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// Closes settings without stranding a deep link at a dead end.
-void closeSettings(BuildContext context) {
-  if (context.canPop()) {
-    context.pop();
-  } else {
-    context.goNamed('dashboard');
   }
 }

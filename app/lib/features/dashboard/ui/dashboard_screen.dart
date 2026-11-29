@@ -9,11 +9,8 @@ import 'package:studio_os/core/errors/app_error_view.dart';
 import 'package:studio_os/core/presentation/feedback/error_state.dart';
 import 'package:studio_os/core/presentation/layout/responsive.dart';
 import 'package:studio_os/core/presentation/layout/window_size.dart';
-import 'package:studio_os/core/providers/theme_provider.dart';
-import 'package:studio_os/core/utils/initials.dart';
-import 'package:studio_os/features/auth/controllers/session_controller.dart';
 import 'package:studio_os/features/auth/ui/profile/controllers/profile_controller.dart';
-import 'package:studio_os/features/dashboard/ui/widgets/dashboard_header.dart';
+import 'package:studio_os/core/presentation/chrome/app_header.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/profile_prompt_card.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_empty_state.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/projects_filter_bar.dart';
@@ -26,9 +23,6 @@ import 'package:studio_os/features/projects/ui/controller/projects_controller.da
 import 'package:studio_os/features/projects/ui/widgets/create_project_launcher.dart';
 
 /// Landing screen after sign-in: the projects overview.
-///
-/// One frame — header, divider, body — so loading, empty, list and error all
-/// swap into the body and the chrome never moves between states.
 class DashboardScreen extends HookConsumerWidget {
   const DashboardScreen({super.key});
 
@@ -36,12 +30,9 @@ class DashboardScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = ShadTheme.of(context).colorScheme;
 
-    // The one profile read: the header takes the identity, and the empty-state
-    // profile card keys off the same display name.
     final profile = ref.watch(profileProvider).value;
-    final displayName = profile?.displayName?.trim() ?? '';
-    final name = profile == null ? 'Your account' : displayNameOf(profile);
-    final themeMode = ref.watch(themeModeProvider);
+    final showProfilePrompt =
+        profile != null && (profile.displayName?.trim().isEmpty ?? true);
 
     final searchController = useTextEditingController();
     final searchFocus = useFocusNode();
@@ -55,22 +46,7 @@ class DashboardScreen extends HookConsumerWidget {
     final hasProjects = projects != null && projects.isNotEmpty;
     final showChrome = hasProjects || query.isNotEmpty;
 
-    // The prompt is only for a loaded profile with no display name: nothing to
-    // nag about while the profile is loading or failed.
-    final showProfilePrompt = profile != null && displayName.isEmpty;
-
-    // Single entry point for both create affordances: the header button and
-    // the empty-state CTA.
     void createProject() => openCreateProject(context);
-
-    // Account menu. Settings carries the profile section. `go` keeps the
-    // dashboard mounted under the wide settings pane.
-    void openSettings() => context.goNamed('settings');
-
-    Future<void> logOut() async {
-      await ref.read(sessionProvider.notifier).logOut();
-      if (context.mounted) context.goNamed('login');
-    }
 
     return CallbackShortcuts(
       bindings: {
@@ -83,36 +59,18 @@ class DashboardScreen extends HookConsumerWidget {
         autofocus: true,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Local width, not screen width: once the shell's rail/sidebar
-            // exists, the space this screen gets is narrower than the window.
             final size = windowSizeFor(constraints.maxWidth);
             final insets = Insets.of(size);
 
             return Scaffold(
               backgroundColor: colors.background,
               body: SafeArea(
-                // The shell's nav bar owns the bottom inset.
                 bottom: false,
                 child: Column(
                   children: [
-                    DashboardHeader(
+                    AppHeader(
                       size: size,
                       insets: insets,
-                      displayName: displayName,
-                      name: name,
-                      email: profile?.email ?? '',
-                      themeMode: themeMode,
-                      onThemeModeChanged: (mode) => ref
-                          .read(themeModeProvider.notifier)
-                          .setThemeMode(mode),
-                      // This screen is the only chrome until the shell lands,
-                      // at which point the logo moves into the rail/sidebar.
-                      showLogo: true,
-                      onCreate: createProject,
-                      onRefresh: () => ref.refresh(projectsProvider.future),
-                      onSettings: openSettings,
-                      onLogOut: logOut,
-                      onHome: () => context.goNamed('dashboard'),
                       search: showChrome && size != WindowSize.compact
                           ? ProjectsSearchBar(
                               controller: searchController,
@@ -141,47 +99,25 @@ class DashboardScreen extends HookConsumerWidget {
                         insets: insets,
                         value: filter.value,
                         onChanged: (v) => filter.value = v,
+                        onCreate: createProject,
                       ),
                     Expanded(
-                      child: size == WindowSize.compact
-                          ? RefreshIndicator(
-                              onRefresh: () =>
-                                  ref.refresh(projectsProvider.future),
-                              child: CustomScrollView(
-                                slivers: [
-                                  _body(
-                                    ref,
-                                    projectsAsync,
-                                    size,
-                                    insets,
-                                    createProject,
-                                    query,
-                                    rawQuery,
-                                    filter.value,
-                                    showProfilePrompt
-                                        ? ProfilePromptCard(onTap: openSettings)
-                                        : null,
-                                  ),
-                                ],
-                              ),
-                            )
-                          : CustomScrollView(
-                              slivers: [
-                                _body(
-                                  ref,
-                                  projectsAsync,
-                                  size,
-                                  insets,
-                                  createProject,
-                                  query,
-                                  rawQuery,
-                                  filter.value,
-                                  showProfilePrompt
-                                      ? ProfilePromptCard(onTap: openSettings)
-                                      : null,
-                                ),
-                              ],
-                            ),
+                      child: _buildScrollView(
+                        context,
+                        ref,
+                        size: size,
+                        insets: insets,
+                        projectsAsync: projectsAsync,
+                        onCreate: createProject,
+                        query: query,
+                        rawQuery: rawQuery,
+                        filter: filter.value,
+                        profilePrompt: showProfilePrompt
+                            ? ProfilePromptCard(
+                                onTap: () => context.goNamed('settings'),
+                              )
+                            : null,
+                      ),
                     ),
                   ],
                 ),
@@ -193,7 +129,43 @@ class DashboardScreen extends HookConsumerWidget {
     );
   }
 
-  /// Every branch is a sliver, so all four states share one scroll view.
+  Widget _buildScrollView(
+    BuildContext context,
+    WidgetRef ref, {
+    required WindowSize size,
+    required Insets insets,
+    required AsyncValue<List<ProjectData>> projectsAsync,
+    required VoidCallback onCreate,
+    required String query,
+    required String rawQuery,
+    required ProjectFilter filter,
+    required Widget? profilePrompt,
+  }) {
+    final scrollView = CustomScrollView(
+      slivers: [
+        _body(
+          ref,
+          projectsAsync,
+          size,
+          insets,
+          onCreate,
+          query,
+          rawQuery,
+          filter,
+          profilePrompt,
+        ),
+      ],
+    );
+
+    if (size == WindowSize.compact) {
+      return RefreshIndicator(
+        onRefresh: () => ref.refresh(projectsProvider.future),
+        child: scrollView,
+      );
+    }
+    return scrollView;
+  }
+
   Widget _body(
     WidgetRef ref,
     AsyncValue<List<ProjectData>> projectsAsync,
@@ -207,7 +179,6 @@ class DashboardScreen extends HookConsumerWidget {
   ) {
     return projectsAsync.when(
       loading: () => ProjectsSkeleton(insets: insets),
-
       error: (error, _) => SliverFillRemaining(
         hasScrollBody: false,
         child: ErrorState(
@@ -216,7 +187,6 @@ class DashboardScreen extends HookConsumerWidget {
           onRetry: () => ref.invalidate(projectsProvider),
         ),
       ),
-
       data: (projects) {
         if (projects.isEmpty) {
           return SliverFillRemaining(
@@ -225,8 +195,6 @@ class DashboardScreen extends HookConsumerWidget {
               insets: insets,
               onCreate: onCreate,
               footer: profilePrompt,
-              // Upper third on phones: reads as a screen with a job, not
-              // a splash screen, and stays in thumb reach.
               alignment: size == WindowSize.compact
                   ? const Alignment(0, -0.35)
                   : Alignment.center,
@@ -234,27 +202,7 @@ class DashboardScreen extends HookConsumerWidget {
           );
         }
 
-        final byStatus = switch (filter) {
-          ProjectFilter.all => projects,
-          ProjectFilter.draft =>
-            projects.where((p) => p.status.toLowerCase() == 'draft').toList(),
-          ProjectFilter.active =>
-            projects.where((p) => p.status.toLowerCase() == 'active').toList(),
-          ProjectFilter.completed =>
-            projects
-                .where((p) => p.status.toLowerCase() == 'completed')
-                .toList(),
-        };
-
-        final filtered = query.isEmpty
-            ? byStatus
-            : byStatus
-                  .where(
-                    (p) =>
-                        p.name.toLowerCase().contains(query) ||
-                        (p.summary ?? '').toLowerCase().contains(query),
-                  )
-                  .toList();
+        final filtered = _filterProjects(projects, filter, query);
 
         if (filtered.isEmpty) {
           final filtering = query.isNotEmpty;
@@ -278,5 +226,34 @@ class DashboardScreen extends HookConsumerWidget {
         return ProjectsList(projects: filtered, size: size, insets: insets);
       },
     );
+  }
+
+  List<ProjectData> _filterProjects(
+    List<ProjectData> projects,
+    ProjectFilter filter,
+    String query,
+  ) {
+    final byStatus = switch (filter) {
+      ProjectFilter.all => projects,
+      ProjectFilter.draft => projects.where(
+        (p) => p.status.toLowerCase() == 'draft',
+      ),
+      ProjectFilter.active => projects.where(
+        (p) => p.status.toLowerCase() == 'active',
+      ),
+      ProjectFilter.completed => projects.where(
+        (p) => p.status.toLowerCase() == 'completed',
+      ),
+    };
+
+    if (query.isEmpty) return byStatus.toList();
+
+    return byStatus
+        .where(
+          (p) =>
+              p.name.toLowerCase().contains(query) ||
+              (p.summary ?? '').toLowerCase().contains(query),
+        )
+        .toList();
   }
 }

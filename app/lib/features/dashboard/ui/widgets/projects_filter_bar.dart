@@ -5,7 +5,7 @@ import 'package:studio_os/core/presentation/layout/responsive.dart';
 
 enum ProjectFilter { all, draft, active, completed }
 
-/// Narrows the visible projects by status.
+/// Narrows the visible projects by status and optionally hosts page-level actions.
 ///
 /// Defaults to [ProjectFilter.all] so newly created drafts are visible.
 class ProjectsFilterBar extends StatelessWidget {
@@ -14,11 +14,13 @@ class ProjectsFilterBar extends StatelessWidget {
     required this.insets,
     required this.value,
     required this.onChanged,
+    this.onCreate,
   });
 
   final Insets insets;
   final ProjectFilter value;
   final ValueChanged<ProjectFilter> onChanged;
+  final VoidCallback? onCreate;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +42,16 @@ class ProjectsFilterBar extends StatelessWidget {
             if (filter != ProjectFilter.values.last)
               const SizedBox(width: UIConstants.xs),
           ],
+          const Spacer(),
+          if (onCreate != null)
+            ShadButton.outline(
+              onPressed: onCreate,
+              size: ShadButtonSize.sm,
+              height: 32,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              leading: const Icon(LucideIcons.plus, size: 14),
+              child: const Text('Create project'),
+            ),
         ],
       ),
     );
@@ -79,7 +91,7 @@ class _FilterChip extends StatelessWidget {
           label,
           style: theme.textTheme.labelMedium?.copyWith(
             color: selected ? colors.foreground : colors.mutedForeground,
-            fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
           ),
         ),
       ),
