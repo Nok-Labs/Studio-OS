@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -24,7 +22,7 @@ class SettingsOverlay extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final paneWidth = math.min(constraints.maxWidth * 0.66, 720.0);
+        final paneWidth = constraints.maxWidth * 0.66;
 
         return TweenAnimationBuilder<double>(
           tween: Tween<double>(begin: 0, end: 1),
@@ -61,14 +59,6 @@ class SettingsOverlay extends StatelessWidget {
                             border: Border(
                               left: BorderSide(color: colors.border),
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: colors.foreground.withValues(
-                                  alpha: 0.12,
-                                ),
-                                blurRadius: 24,
-                              ),
-                            ],
                           ),
                           child: Focus(
                             autofocus: true,
