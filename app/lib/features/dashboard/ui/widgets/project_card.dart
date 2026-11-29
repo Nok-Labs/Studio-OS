@@ -6,101 +6,82 @@ import 'package:studio_os/features/projects/data/models/project.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 /// One project in the overview grid.
-///
-/// Hover/click styling is active now; tap is a no-op until the project detail
-/// screen exists.
-class ProjectCard extends StatefulWidget {
+class ProjectCard extends StatelessWidget {
   const ProjectCard({super.key, required this.project, this.onTap});
 
   final ProjectData project;
   final VoidCallback? onTap;
 
   @override
-  State<ProjectCard> createState() => _ProjectCardState();
-}
-
-class _ProjectCardState extends State<ProjectCard> {
-  bool _hovered = false;
-
-  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = ShadTheme.of(context).colorScheme;
-    final summary = widget.project.summary?.trim() ?? '';
+    final summary = project.summary?.trim() ?? '';
     final radius = ShadTheme.of(context).radius;
-    final background = _hovered ? colors.muted : colors.card;
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          decoration: BoxDecoration(
-            color: background,
-            border: Border.all(color: colors.border),
-            borderRadius: radius,
-          ),
-          child: ClipRRect(
-            borderRadius: radius,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _ProjectBanner(seed: widget.project.id),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(UIConstants.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+    return Material(
+      color: colors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: colors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: colors.muted,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _ProjectBanner(seed: project.id),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(UIConstants.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      project.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colors.cardForeground,
+                      ),
+                    ),
+                    const SizedBox(height: UIConstants.xs),
+                    Expanded(
+                      child: Text(
+                        summary.isEmpty ? 'No summary yet' : summary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.mutedForeground,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: UIConstants.sm),
+                    Row(
                       children: [
-                        Text(
-                          widget.project.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: colors.cardForeground,
-                          ),
-                        ),
-                        const SizedBox(height: UIConstants.xs),
-                        Expanded(
+                        ProjectStatusBadge(status: project.status),
+                        const Spacer(),
+                        Flexible(
                           child: Text(
-                            summary.isEmpty ? 'No summary yet' : summary,
-                            maxLines: 2,
+                            'Updated ${timeago.format(project.updatedAt)}',
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
+                            style: theme.textTheme.labelSmall?.copyWith(
                               color: colors.mutedForeground,
-                              height: 1.4,
                             ),
                           ),
-                        ),
-                        const SizedBox(height: UIConstants.sm),
-                        Row(
-                          children: [
-                            ProjectStatusBadge(status: widget.project.status),
-                            const Spacer(),
-                            Flexible(
-                              child: Text(
-                                'Updated ${timeago.format(widget.project.updatedAt)}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: colors.mutedForeground,
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
