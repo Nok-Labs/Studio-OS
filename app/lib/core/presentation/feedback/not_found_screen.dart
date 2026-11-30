@@ -52,7 +52,7 @@ class NotFoundScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: UIConstants.xl),
                   ShadButton(
-                    onPressed: () => context.goNamed('login'),
+                    onPressed: () => context.goNamed('dashboard'),
                     child: const Text('Back to Home'),
                   ),
                 ],

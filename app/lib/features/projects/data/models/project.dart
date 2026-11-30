@@ -69,14 +69,23 @@ abstract class MemberListResponse with _$MemberListResponse {
       _$MemberListResponseFromJson(json);
 }
 
-/// One membership grant. No roles, no "can edit" flags — being listed here
-/// means full access, exactly like the Figma share sheet.
+/// One person on a project team: the membership grant (when one exists) plus
+/// the user's public identity. The owner is included with [isOwner] true and a
+/// null [id], since ownership is not a membership row. No roles — being listed
+/// here means full access, exactly like the Figma share sheet.
 @freezed
 abstract class ProjectMemberData with _$ProjectMemberData {
   const factory ProjectMemberData({
-    required String id,
+    String? id,
     @JsonKey(name: 'project_id') required String projectId,
     @JsonKey(name: 'user_id') required String userId,
+    required String email,
+    @JsonKey(name: 'first_name') String? firstName,
+    @JsonKey(name: 'last_name') String? lastName,
+    String? username,
+    @JsonKey(name: 'display_name') String? displayName,
+    @JsonKey(name: 'avatar_url') String? avatarUrl,
+    @JsonKey(name: 'is_owner') @Default(false) bool isOwner,
     @JsonKey(name: 'created_at') required DateTime createdAt,
   }) = _ProjectMemberData;
 

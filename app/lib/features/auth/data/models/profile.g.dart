@@ -21,7 +21,6 @@ _ProfileData _$ProfileDataFromJson(Map<String, dynamic> json) => _ProfileData(
   lastName: json['last_name'] as String?,
   username: json['username'] as String?,
   displayName: json['display_name'] as String?,
-  avatarUrl: json['avatar_url'] as String?,
   isVerified: json['is_verified'] as bool,
 );
 
@@ -33,7 +32,6 @@ Map<String, dynamic> _$ProfileDataToJson(_ProfileData instance) =>
       'last_name': instance.lastName,
       'username': instance.username,
       'display_name': instance.displayName,
-      'avatar_url': instance.avatarUrl,
       'is_verified': instance.isVerified,
     };
 
@@ -43,7 +41,6 @@ _ProfileUpdateRequest _$ProfileUpdateRequestFromJson(
   firstName: json['first_name'] as String?,
   lastName: json['last_name'] as String?,
   displayName: json['display_name'] as String?,
-  avatarUrl: json['avatar_url'] as String?,
 );
 
 Map<String, dynamic> _$ProfileUpdateRequestToJson(
@@ -52,5 +49,4 @@ Map<String, dynamic> _$ProfileUpdateRequestToJson(
   'first_name': ?instance.firstName,
   'last_name': ?instance.lastName,
   'display_name': ?instance.displayName,
-  'avatar_url': ?instance.avatarUrl,
 };

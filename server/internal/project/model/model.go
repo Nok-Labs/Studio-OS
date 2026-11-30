@@ -34,13 +34,21 @@ type Project struct {
 	UpdatedAt time.Time
 }
 
-// ProjectMember records a plain membership grant: a row means the user can
-// work on the project. No roles — the team is flat; only ownership is special.
+// ProjectMember is one person on a project's team: a membership grant plus the
+// public identity the UI needs to render them. The owner has no membership row;
+// they are represented with a nil ID and IsOwner true.
 type ProjectMember struct {
-	ID        uuid.UUID
-	ProjectID uuid.UUID
-	UserID    uuid.UUID
-	CreatedAt time.Time
+	ID          *uuid.UUID
+	ProjectID   uuid.UUID
+	UserID      uuid.UUID
+	Email       string
+	FirstName   *string
+	LastName    *string
+	Username    *string
+	DisplayName *string
+	AvatarURL   *string
+	IsOwner     bool
+	CreatedAt   time.Time
 }
 
 // Task is a unit of deliverable work inside a project. Area is the

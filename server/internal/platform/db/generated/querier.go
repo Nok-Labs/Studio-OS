@@ -60,10 +60,15 @@ type Querier interface {
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (User, error)
 	GetUserByOAuthProvider(ctx context.Context, arg GetUserByOAuthProviderParams) (User, error)
+	// Public identity of one user. Used for the owner (no member row) and for
+	// the member returned by an add, so responses carry names, not just ids.
+	GetUserWithProfile(ctx context.Context, id uuid.UUID) (GetUserWithProfileRow, error)
 	GetValidOTP(ctx context.Context, arg GetValidOTPParams) (OtpCode, error)
 	GetValidOTPForUpdate(ctx context.Context, arg GetValidOTPForUpdateParams) (OtpCode, error)
 	IncrementOTPAttempts(ctx context.Context, id uuid.UUID) (int32, error)
-	ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]ProjectMember, error)
+	// Membership rows with the person behind them. The owner has no membership
+	// row; the service prepends them so the client sees one team list.
+	ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]ListProjectMembersRow, error)
 	// Projects the user can touch: owned by them or shared with them as a member.
 	// The LEFT JOIN keeps owner-only projects that have no member rows yet.
 	ListProjectsForUser(ctx context.Context, userID uuid.UUID) ([]Project, error)

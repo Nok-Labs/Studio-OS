@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 
 	db "server/internal/platform/db/generated"
 	"server/internal/project/model"
@@ -54,7 +55,8 @@ type mockProjectRepo struct {
 
 	addProjectMemberFn    func(ctx context.Context, projectID, userID uuid.UUID) (db.ProjectMember, error)
 	getProjectMemberFn    func(ctx context.Context, projectID, userID uuid.UUID) (db.ProjectMember, error)
-	listProjectMembersFn  func(ctx context.Context, projectID uuid.UUID) ([]db.ProjectMember, error)
+	listProjectMembersFn  func(ctx context.Context, projectID uuid.UUID) ([]db.ListProjectMembersRow, error)
+	getUserWithProfileFn  func(ctx context.Context, userID uuid.UUID) (db.GetUserWithProfileRow, error)
 	removeProjectMemberFn func(ctx context.Context, projectID, userID uuid.UUID) error
 
 	createTaskFn          func(ctx context.Context, projectID uuid.UUID, title string, description *string, area string, tags []string, status string, assigneeID *uuid.UUID, dueDate *time.Time) (db.Task, error)
@@ -129,12 +131,20 @@ func (mock *mockProjectRepo) GetProjectMember(ctx context.Context, projectID, us
 	return db.ProjectMember{}, nil
 }
 
-func (mock *mockProjectRepo) ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]db.ProjectMember, error) {
+func (mock *mockProjectRepo) ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]db.ListProjectMembersRow, error) {
 	if mock.listProjectMembersFn != nil {
 		return mock.listProjectMembersFn(ctx, projectID)
 	}
 	mock.notSet("ListProjectMembers")
 	return nil, nil
+}
+
+func (mock *mockProjectRepo) GetUserWithProfile(ctx context.Context, userID uuid.UUID) (db.GetUserWithProfileRow, error) {
+	if mock.getUserWithProfileFn != nil {
+		return mock.getUserWithProfileFn(ctx, userID)
+	}
+	mock.notSet("GetUserWithProfile")
+	return db.GetUserWithProfileRow{}, nil
 }
 
 func (mock *mockProjectRepo) RemoveProjectMember(ctx context.Context, projectID, userID uuid.UUID) error {
@@ -372,7 +382,14 @@ func TestAddMemberScenarios(t *testing.T) {
 
 	repo := liveProjectRepo()
 	repo.addProjectMemberFn = func(ctx context.Context, projectID, userID uuid.UUID) (db.ProjectMember, error) {
-		return db.ProjectMember{ProjectID: projectID, UserID: userID}, nil
+		return db.ProjectMember{ID: uuid.New(), ProjectID: projectID, UserID: userID}, nil
+	}
+	repo.getUserWithProfileFn = func(ctx context.Context, userID uuid.UUID) (db.GetUserWithProfileRow, error) {
+		return db.GetUserWithProfileRow{
+			ID:          userID,
+			Email:       "teammate@example.com",
+			DisplayName: pgtype.Text{String: "Teammate", Valid: true},
+		}, nil
 	}
 
 	// Owner invites a known email.
@@ -394,6 +411,9 @@ func TestAddMemberScenarios(t *testing.T) {
 	if member.UserID != newUser.ID {
 		t.Fatalf("member user = %s, want resolved user", member.UserID)
 	}
+	if member.Email != "teammate@example.com" || member.DisplayName == nil || *member.DisplayName != "Teammate" {
+		t.Fatalf("member identity = %q/%v, want resolved identity", member.Email, member.DisplayName)
+	}
 
 	if _, err := svc.Members.Add(ctx, fixtureMemberID, fixtureProject.ID, "teammate@example.com"); !errors.Is(err, projecterr.ErrNotProjectOwner) {
 		t.Fatalf("member Add() = %v, want ErrNotProjectOwner", err)
@@ -409,6 +429,52 @@ func TestAddMemberScenarios(t *testing.T) {
 	svc = newXServices(dup, users)
 	if _, err := svc.Members.Add(ctx, fixtureOwnerID, fixtureProject.ID, "teammate@example.com"); !errors.Is(err, projecterr.ErrAlreadyMember) {
 		t.Fatalf("Add(duplicate) = %v, want ErrAlreadyMember", err)
+	}
+}
+
+func TestListMembersIncludesOwnerFirst(t *testing.T) {
+	ctx := context.Background()
+
+	repo := liveProjectRepo()
+	repo.getUserWithProfileFn = func(ctx context.Context, userID uuid.UUID) (db.GetUserWithProfileRow, error) {
+		return db.GetUserWithProfileRow{
+			ID:          userID,
+			Email:       "owner@example.com",
+			DisplayName: pgtype.Text{String: "Owner", Valid: true},
+		}, nil
+	}
+	repo.listProjectMembersFn = func(ctx context.Context, projectID uuid.UUID) ([]db.ListProjectMembersRow, error) {
+		return []db.ListProjectMembersRow{
+			{
+				ID:        uuid.New(),
+				ProjectID: projectID,
+				UserID:    fixtureMemberID,
+				Email:     "member@example.com",
+				CreatedAt: time.Now(),
+			},
+			{ // a stray owner grant must not duplicate the owner
+				ID:        uuid.New(),
+				ProjectID: projectID,
+				UserID:    fixtureOwnerID,
+				Email:     "owner@example.com",
+				CreatedAt: time.Now(),
+			},
+		}, nil
+	}
+
+	svc := newXServices(repo, &mockUserLookup{})
+	members, err := svc.Members.List(ctx, fixtureMemberID, fixtureProject.ID)
+	if err != nil {
+		t.Fatalf("List() = %v, want nil", err)
+	}
+	if len(members) != 2 {
+		t.Fatalf("List() returned %d members, want owner + one member", len(members))
+	}
+	if !members[0].IsOwner || members[0].UserID != fixtureOwnerID || members[0].ID != nil {
+		t.Fatalf("first member = %+v, want owner with nil id", members[0])
+	}
+	if members[1].IsOwner || members[1].Email != "member@example.com" {
+		t.Fatalf("second member = %+v, want non-owner with identity", members[1])
 	}
 }
 

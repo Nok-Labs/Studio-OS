@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
+	"github.com/jackc/pgx/v5/pgtype"
+
 	"server/internal/platform/db/generated"
 	"server/internal/project/model"
 )
@@ -28,14 +30,64 @@ func toModelProject(project db.Project) model.Project {
 	}
 }
 
-// toModelMember maps the generated db.ProjectMember.
-func toModelMember(member db.ProjectMember) model.ProjectMember {
+// toModelMemberFromRow maps a membership row joined with its user identity.
+func toModelMemberFromRow(row db.ListProjectMembersRow) model.ProjectMember {
+	id := row.ID
 	return model.ProjectMember{
-		ID:        member.ID,
-		ProjectID: member.ProjectID,
-		UserID:    member.UserID,
-		CreatedAt: member.CreatedAt,
+		ID:          &id,
+		ProjectID:   row.ProjectID,
+		UserID:      row.UserID,
+		Email:       row.Email,
+		FirstName:   textPtr(row.FirstName),
+		LastName:    textPtr(row.LastName),
+		Username:    textPtr(row.Username),
+		DisplayName: textPtr(row.DisplayName),
+		AvatarURL:   textPtr(row.AvatarUrl),
+		CreatedAt:   row.CreatedAt,
 	}
+}
+
+// toModelMemberWithUser pairs a freshly created membership row with the
+// identity resolved at add time.
+func toModelMemberWithUser(member db.ProjectMember, user db.GetUserWithProfileRow) model.ProjectMember {
+	id := member.ID
+	return model.ProjectMember{
+		ID:          &id,
+		ProjectID:   member.ProjectID,
+		UserID:      member.UserID,
+		Email:       user.Email,
+		FirstName:   textPtr(user.FirstName),
+		LastName:    textPtr(user.LastName),
+		Username:    textPtr(user.Username),
+		DisplayName: textPtr(user.DisplayName),
+		AvatarURL:   textPtr(user.AvatarUrl),
+		CreatedAt:   member.CreatedAt,
+	}
+}
+
+// toModelOwner projects the owner's identity onto a membership-shaped value.
+// The owner has no membership row, so ID is nil and they joined at creation.
+func toModelOwner(project db.Project, user db.GetUserWithProfileRow) model.ProjectMember {
+	return model.ProjectMember{
+		ProjectID:   project.ID,
+		UserID:      user.ID,
+		Email:       user.Email,
+		FirstName:   textPtr(user.FirstName),
+		LastName:    textPtr(user.LastName),
+		Username:    textPtr(user.Username),
+		DisplayName: textPtr(user.DisplayName),
+		AvatarURL:   textPtr(user.AvatarUrl),
+		IsOwner:     true,
+		CreatedAt:   project.CreatedAt,
+	}
+}
+
+// textPtr converts a nullable text column to an optional string.
+func textPtr(value pgtype.Text) *string {
+	if !value.Valid {
+		return nil
+	}
+	return &value.String
 }
 
 // toModelTask maps the generated db.Task.

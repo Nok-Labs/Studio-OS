@@ -74,9 +74,16 @@ Map<String, dynamic> _$MemberListResponseToJson(_MemberListResponse instance) =>
 
 _ProjectMemberData _$ProjectMemberDataFromJson(Map<String, dynamic> json) =>
     _ProjectMemberData(
-      id: json['id'] as String,
+      id: json['id'] as String?,
       projectId: json['project_id'] as String,
       userId: json['user_id'] as String,
+      email: json['email'] as String,
+      firstName: json['first_name'] as String?,
+      lastName: json['last_name'] as String?,
+      username: json['username'] as String?,
+      displayName: json['display_name'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      isOwner: json['is_owner'] as bool? ?? false,
       createdAt: DateTime.parse(json['created_at'] as String),
     );
 
@@ -85,6 +92,13 @@ Map<String, dynamic> _$ProjectMemberDataToJson(_ProjectMemberData instance) =>
       'id': instance.id,
       'project_id': instance.projectId,
       'user_id': instance.userId,
+      'email': instance.email,
+      'first_name': instance.firstName,
+      'last_name': instance.lastName,
+      'username': instance.username,
+      'display_name': instance.displayName,
+      'avatar_url': instance.avatarUrl,
+      'is_owner': instance.isOwner,
       'created_at': instance.createdAt.toIso8601String(),
     };
 

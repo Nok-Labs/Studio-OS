@@ -49,7 +49,12 @@ func (service *MemberService) Add(ctx context.Context, userID, projectID uuid.UU
 		}
 		return model.ProjectMember{}, err
 	}
-	return toModelMember(member), nil
+
+	identity, err := service.repo.GetUserWithProfile(ctx, user.ID)
+	if err != nil {
+		return model.ProjectMember{}, err
+	}
+	return toModelMemberWithUser(member, identity), nil
 }
 
 // Remove revokes a membership grant. Revoking a grant that isn't there is
@@ -76,14 +81,23 @@ func (service *MemberService) List(ctx context.Context, userID, projectID uuid.U
 		return nil, err
 	}
 
+	owner, err := service.repo.GetUserWithProfile(ctx, project.OwnerID)
+	if err != nil {
+		return nil, err
+	}
+
 	members, err := service.repo.ListProjectMembers(ctx, project.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	out := make([]model.ProjectMember, 0, len(members))
+	out := make([]model.ProjectMember, 0, len(members)+1)
+	out = append(out, toModelOwner(project, owner))
 	for _, member := range members {
-		out = append(out, toModelMember(member))
+		if member.UserID == project.OwnerID {
+			continue // the owner is already first; ignore any stray self-grant
+		}
+		out = append(out, toModelMemberFromRow(member))
 	}
 	return out, nil
 }

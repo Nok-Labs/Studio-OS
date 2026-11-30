@@ -13,7 +13,7 @@ class AppTheme {
       //===================================
       // BASE COLORS & BORDERS
       //===================================
-      colorScheme: const Neutral.light(),
+      colorScheme: const Studio.light(),
       // radius: BorderRadius.circular(UIConstants.lg),
 
       //===================================
@@ -109,7 +109,7 @@ class AppTheme {
       //===================================
       // BASE COLORS & BORDERS
       //===================================
-      colorScheme: const Neutral.dark(),
+      colorScheme: const Studio.dark(),
       // radius: BorderRadius.circular(UIConstants.lg),
 
       //===================================

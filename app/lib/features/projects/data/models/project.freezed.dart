@@ -1410,7 +1410,7 @@ as List<ProjectMemberData>,
 /// @nodoc
 mixin _$ProjectMemberData {
 
- String get id;@JsonKey(name: 'project_id') String get projectId;@JsonKey(name: 'user_id') String get userId;@JsonKey(name: 'created_at') DateTime get createdAt;
+ String? get id;@JsonKey(name: 'project_id') String get projectId;@JsonKey(name: 'user_id') String get userId; String get email;@JsonKey(name: 'first_name') String? get firstName;@JsonKey(name: 'last_name') String? get lastName; String? get username;@JsonKey(name: 'display_name') String? get displayName;@JsonKey(name: 'avatar_url') String? get avatarUrl;@JsonKey(name: 'is_owner') bool get isOwner;@JsonKey(name: 'created_at') DateTime get createdAt;
 /// Create a copy of ProjectMemberData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1423,16 +1423,16 @@ $ProjectMemberDataCopyWith<ProjectMemberData> get copyWith => _$ProjectMemberDat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectMemberData&&(identical(other.id, id) || other.id == id)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectMemberData&&(identical(other.id, id) || other.id == id)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.email, email) || other.email == email)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.username, username) || other.username == username)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.isOwner, isOwner) || other.isOwner == isOwner)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,projectId,userId,createdAt);
+int get hashCode => Object.hash(runtimeType,id,projectId,userId,email,firstName,lastName,username,displayName,avatarUrl,isOwner,createdAt);
 
 @override
 String toString() {
-  return 'ProjectMemberData(id: $id, projectId: $projectId, userId: $userId, createdAt: $createdAt)';
+  return 'ProjectMemberData(id: $id, projectId: $projectId, userId: $userId, email: $email, firstName: $firstName, lastName: $lastName, username: $username, displayName: $displayName, avatarUrl: $avatarUrl, isOwner: $isOwner, createdAt: $createdAt)';
 }
 
 
@@ -1443,7 +1443,7 @@ abstract mixin class $ProjectMemberDataCopyWith<$Res>  {
   factory $ProjectMemberDataCopyWith(ProjectMemberData value, $Res Function(ProjectMemberData) _then) = _$ProjectMemberDataCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'user_id') String userId,@JsonKey(name: 'created_at') DateTime createdAt
+ String? id,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'user_id') String userId, String email,@JsonKey(name: 'first_name') String? firstName,@JsonKey(name: 'last_name') String? lastName, String? username,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'avatar_url') String? avatarUrl,@JsonKey(name: 'is_owner') bool isOwner,@JsonKey(name: 'created_at') DateTime createdAt
 });
 
 
@@ -1460,12 +1460,19 @@ class _$ProjectMemberDataCopyWithImpl<$Res>
 
 /// Create a copy of ProjectMemberData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? projectId = null,Object? userId = null,Object? createdAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? projectId = null,Object? userId = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? username = freezed,Object? displayName = freezed,Object? avatarUrl = freezed,Object? isOwner = null,Object? createdAt = null,}) {
   return _then(_self.copyWith(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String?,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,firstName: freezed == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
+as String?,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
+as String?,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
+as String?,isOwner: null == isOwner ? _self.isOwner : isOwner // ignore: cast_nullable_to_non_nullable
+as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
 }
@@ -1551,10 +1558,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'created_at')  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'user_id')  String userId,  String email, @JsonKey(name: 'first_name')  String? firstName, @JsonKey(name: 'last_name')  String? lastName,  String? username, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'is_owner')  bool isOwner, @JsonKey(name: 'created_at')  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProjectMemberData() when $default != null:
-return $default(_that.id,_that.projectId,_that.userId,_that.createdAt);case _:
+return $default(_that.id,_that.projectId,_that.userId,_that.email,_that.firstName,_that.lastName,_that.username,_that.displayName,_that.avatarUrl,_that.isOwner,_that.createdAt);case _:
   return orElse();
 
 }
@@ -1572,10 +1579,10 @@ return $default(_that.id,_that.projectId,_that.userId,_that.createdAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'created_at')  DateTime createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'user_id')  String userId,  String email, @JsonKey(name: 'first_name')  String? firstName, @JsonKey(name: 'last_name')  String? lastName,  String? username, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'is_owner')  bool isOwner, @JsonKey(name: 'created_at')  DateTime createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _ProjectMemberData():
-return $default(_that.id,_that.projectId,_that.userId,_that.createdAt);case _:
+return $default(_that.id,_that.projectId,_that.userId,_that.email,_that.firstName,_that.lastName,_that.username,_that.displayName,_that.avatarUrl,_that.isOwner,_that.createdAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1592,10 +1599,10 @@ return $default(_that.id,_that.projectId,_that.userId,_that.createdAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'user_id')  String userId, @JsonKey(name: 'created_at')  DateTime createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'user_id')  String userId,  String email, @JsonKey(name: 'first_name')  String? firstName, @JsonKey(name: 'last_name')  String? lastName,  String? username, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'avatar_url')  String? avatarUrl, @JsonKey(name: 'is_owner')  bool isOwner, @JsonKey(name: 'created_at')  DateTime createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _ProjectMemberData() when $default != null:
-return $default(_that.id,_that.projectId,_that.userId,_that.createdAt);case _:
+return $default(_that.id,_that.projectId,_that.userId,_that.email,_that.firstName,_that.lastName,_that.username,_that.displayName,_that.avatarUrl,_that.isOwner,_that.createdAt);case _:
   return null;
 
 }
@@ -1607,12 +1614,19 @@ return $default(_that.id,_that.projectId,_that.userId,_that.createdAt);case _:
 @JsonSerializable()
 
 class _ProjectMemberData implements ProjectMemberData {
-  const _ProjectMemberData({required this.id, @JsonKey(name: 'project_id') required this.projectId, @JsonKey(name: 'user_id') required this.userId, @JsonKey(name: 'created_at') required this.createdAt});
+  const _ProjectMemberData({this.id, @JsonKey(name: 'project_id') required this.projectId, @JsonKey(name: 'user_id') required this.userId, required this.email, @JsonKey(name: 'first_name') this.firstName, @JsonKey(name: 'last_name') this.lastName, this.username, @JsonKey(name: 'display_name') this.displayName, @JsonKey(name: 'avatar_url') this.avatarUrl, @JsonKey(name: 'is_owner') this.isOwner = false, @JsonKey(name: 'created_at') required this.createdAt});
   factory _ProjectMemberData.fromJson(Map<String, dynamic> json) => _$ProjectMemberDataFromJson(json);
 
-@override final  String id;
+@override final  String? id;
 @override@JsonKey(name: 'project_id') final  String projectId;
 @override@JsonKey(name: 'user_id') final  String userId;
+@override final  String email;
+@override@JsonKey(name: 'first_name') final  String? firstName;
+@override@JsonKey(name: 'last_name') final  String? lastName;
+@override final  String? username;
+@override@JsonKey(name: 'display_name') final  String? displayName;
+@override@JsonKey(name: 'avatar_url') final  String? avatarUrl;
+@override@JsonKey(name: 'is_owner') final  bool isOwner;
 @override@JsonKey(name: 'created_at') final  DateTime createdAt;
 
 /// Create a copy of ProjectMemberData
@@ -1628,16 +1642,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectMemberData&&(identical(other.id, id) || other.id == id)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectMemberData&&(identical(other.id, id) || other.id == id)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.email, email) || other.email == email)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.username, username) || other.username == username)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.isOwner, isOwner) || other.isOwner == isOwner)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,projectId,userId,createdAt);
+int get hashCode => Object.hash(runtimeType,id,projectId,userId,email,firstName,lastName,username,displayName,avatarUrl,isOwner,createdAt);
 
 @override
 String toString() {
-  return 'ProjectMemberData(id: $id, projectId: $projectId, userId: $userId, createdAt: $createdAt)';
+  return 'ProjectMemberData(id: $id, projectId: $projectId, userId: $userId, email: $email, firstName: $firstName, lastName: $lastName, username: $username, displayName: $displayName, avatarUrl: $avatarUrl, isOwner: $isOwner, createdAt: $createdAt)';
 }
 
 
@@ -1648,7 +1662,7 @@ abstract mixin class _$ProjectMemberDataCopyWith<$Res> implements $ProjectMember
   factory _$ProjectMemberDataCopyWith(_ProjectMemberData value, $Res Function(_ProjectMemberData) _then) = __$ProjectMemberDataCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'user_id') String userId,@JsonKey(name: 'created_at') DateTime createdAt
+ String? id,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'user_id') String userId, String email,@JsonKey(name: 'first_name') String? firstName,@JsonKey(name: 'last_name') String? lastName, String? username,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'avatar_url') String? avatarUrl,@JsonKey(name: 'is_owner') bool isOwner,@JsonKey(name: 'created_at') DateTime createdAt
 });
 
 
@@ -1665,12 +1679,19 @@ class __$ProjectMemberDataCopyWithImpl<$Res>
 
 /// Create a copy of ProjectMemberData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? projectId = null,Object? userId = null,Object? createdAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? projectId = null,Object? userId = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? username = freezed,Object? displayName = freezed,Object? avatarUrl = freezed,Object? isOwner = null,Object? createdAt = null,}) {
   return _then(_ProjectMemberData(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String?,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,firstName: freezed == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
+as String?,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
+as String?,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
+as String?,isOwner: null == isOwner ? _self.isOwner : isOwner // ignore: cast_nullable_to_non_nullable
+as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
 }
