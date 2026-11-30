@@ -9,9 +9,8 @@ import 'package:studio_os/features/auth/ui/reset_password/forgot_password_screen
 import 'package:studio_os/features/auth/ui/reset_password/reset_password_screen.dart';
 import 'package:studio_os/features/auth/ui/verify/verify_screen.dart';
 import 'package:studio_os/features/dashboard/ui/dashboard_screen.dart';
-import 'package:studio_os/features/settings/ui/sections/profile_section.dart';
 import 'package:studio_os/features/settings/ui/settings_screen.dart'
-    show SettingsScreen;
+    show SettingsScreen, SettingsSectionType;
 
 part 'router.g.dart';
 
@@ -125,14 +124,14 @@ GoRouter router(Ref ref) {
       GoRoute(
         path: '/settings',
         name: 'settings',
-        builder: (context, state) =>
-            const SettingsScreen(sectionContent: ProfileSection()),
+        builder: (context, state) => const SettingsScreen(),
         routes: [
           GoRoute(
             path: 'profile',
             name: 'settingsProfile',
-            builder: (context, state) =>
-                const SettingsScreen(sectionContent: ProfileSection()),
+            builder: (context, state) => const SettingsScreen(
+              initialSection: SettingsSectionType.general,
+            ),
           ),
         ],
       ),
