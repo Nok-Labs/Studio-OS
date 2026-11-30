@@ -24,10 +24,10 @@ class Insets {
 
   static Insets of(WindowSize size) {
     return switch (size) {
-      WindowSize.compact => const Insets(page: 16, stack: 12, section: 24),
-      WindowSize.medium => const Insets(page: 24, stack: 16, section: 32),
-      WindowSize.expanded => const Insets(page: 32, stack: 16, section: 40),
-      WindowSize.large => const Insets(page: 40, stack: 24, section: 48),
+      WindowSize.compact => const Insets(page: 16, stack: 12, section: 20),
+      WindowSize.medium => const Insets(page: 20, stack: 14, section: 24),
+      WindowSize.expanded => const Insets(page: 24, stack: 16, section: 28),
+      WindowSize.large => const Insets(page: 24, stack: 16, section: 32),
     };
   }
 }

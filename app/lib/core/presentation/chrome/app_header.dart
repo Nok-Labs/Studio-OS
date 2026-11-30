@@ -92,7 +92,9 @@ class AppHeader extends ConsumerWidget {
                   ref.read(themeModeProvider.notifier).setThemeMode(mode),
               onSettings: () => context.goNamed('settings'),
               onLogOut: () async {
-                await ref.read(sessionProvider.notifier).logOut();
+                try {
+                  await ref.read(sessionProvider.notifier).logOut();
+                } catch (_) {}
                 if (context.mounted) context.goNamed('login');
               },
             ),

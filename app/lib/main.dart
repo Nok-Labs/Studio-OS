@@ -74,7 +74,7 @@ class MainApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
 
     return ShadApp.router(
-      title: 'Studio',
+      title: 'Studio OS',
       //debugShowCheckedModeBanner: true,
 
       //===================================

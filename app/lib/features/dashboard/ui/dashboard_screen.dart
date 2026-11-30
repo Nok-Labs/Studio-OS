@@ -101,6 +101,7 @@ class DashboardScreen extends HookConsumerWidget {
                         onChanged: (v) => filter.value = v,
                         onCreate: createProject,
                       ),
+
                     Expanded(
                       child: _buildScrollView(
                         context,

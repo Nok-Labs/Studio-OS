@@ -2,13 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 /// Circular identity chip for the signed-in user.
-///
-/// Once [displayName] has a value, the avatar is a deterministic DiceBear glyph
-/// seeded by that name. Before that it is a person icon.
-///
-/// Deliberately knows nothing about providers — callers pass the identity they
-/// want shown. The header, the shell's footer and the account screen all reuse
-/// it.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
     super.key,
@@ -17,13 +10,8 @@ class UserAvatar extends StatelessWidget {
     this.size = 32,
   });
 
-  /// Used as the DiceBear seed. Only a filled-in display name counts; first and
-  /// last names and the email address do not.
   final String displayName;
-
-  /// When null there is no tap target and no ripple.
   final VoidCallback? onTap;
-
   final double size;
 
   String? get _src {
@@ -38,18 +26,35 @@ class UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ShadTheme.of(context).colorScheme;
+    final src = _src;
 
-    final avatar = ShadAvatar(
-      _src,
-      placeholder: Icon(
+    final fallback = Center(
+      child: Icon(
         LucideIcons.user,
         size: size / 2,
         color: colors.mutedForeground,
       ),
-      size: Size.square(size),
-      shape: CircleBorder(side: BorderSide(color: colors.border)),
-      backgroundColor: colors.card,
-      fit: BoxFit.cover,
+    );
+
+    final avatar = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: colors.card,
+        border: Border.all(color: colors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: src != null
+          ? SvgPicture.network(
+              src,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              placeholderBuilder: (_) => fallback,
+              errorBuilder: (_, _, _) => fallback,
+            )
+          : fallback,
     );
 
     if (onTap == null) return avatar;

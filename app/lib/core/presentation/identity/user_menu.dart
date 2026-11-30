@@ -78,7 +78,7 @@ class _UserMenuState extends State<UserMenu> {
       popover: (context) => Material(
         type: MaterialType.transparency,
         child: SizedBox(
-          width: 240,
+          width: 280,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -185,9 +185,6 @@ class _Identity extends StatelessWidget {
 }
 
 /// Light / system / dark, as a three-way segmented toggle.
-///
-/// Label above, control below at full width: three segments squeezed beside a
-/// label need >= 100px of label room and read as an afterthought.
 class _AppearanceRow extends StatelessWidget {
   const _AppearanceRow({required this.mode, required this.onChanged});
 
@@ -200,11 +197,9 @@ class _AppearanceRow extends StatelessWidget {
     final colors = ShadTheme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        UIConstants.sm,
-        UIConstants.sm,
-        UIConstants.sm,
-        UIConstants.xs,
+      padding: const EdgeInsets.symmetric(
+        horizontal: UIConstants.md,
+        vertical: UIConstants.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,10 +211,10 @@ class _AppearanceRow extends StatelessWidget {
                 size: 16,
                 color: colors.mutedForeground,
               ),
-              const SizedBox(width: UIConstants.sm),
+              const SizedBox(width: UIConstants.md),
               Text(
                 'Appearance',
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.popoverForeground,
                 ),
               ),
@@ -227,8 +222,8 @@ class _AppearanceRow extends StatelessWidget {
           ),
           const SizedBox(height: UIConstants.sm),
           Container(
-            height: 30,
-            padding: const EdgeInsets.all(2),
+            height: 36,
+            padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               color: colors.muted,
               borderRadius: BorderRadius.circular(UIConstants.sm),
@@ -295,11 +290,11 @@ class _ThemeOption extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 13, color: foreground),
+              Icon(icon, size: 15, color: foreground),
               const SizedBox(width: UIConstants.xs),
               Text(
                 label,
-                style: theme.textTheme.labelSmall?.copyWith(
+                style: theme.textTheme.labelMedium?.copyWith(
                   color: foreground,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 ),
@@ -351,7 +346,7 @@ class _MenuRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: iconColor ?? foreground),
+            Icon(icon, size: 16, color: iconColor ?? foreground),
             const SizedBox(width: UIConstants.md),
             Text(
               label,
