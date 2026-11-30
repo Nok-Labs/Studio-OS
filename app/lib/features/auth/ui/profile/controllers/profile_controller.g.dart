@@ -33,7 +33,7 @@ final class ProfileControllerProvider
   ProfileController create() => ProfileController();
 }
 
-String _$profileControllerHash() => r'12fc63d02e7db8cb947dc23667ec5fc76f7414eb';
+String _$profileControllerHash() => r'3a69d9291f77575c3e81ec6256057cbd876bdbd9';
 
 abstract class _$ProfileController extends $AsyncNotifier<ProfileData> {
   FutureOr<ProfileData> build();
