@@ -129,6 +129,36 @@ class AuthRemote {
       return Left(mapException(e));
     }
   }
+
+  /// Permanently delete the caller's account on the server.
+  Future<Either<Failure, void>> deleteMe() async {
+    try {
+      await _dio.delete('/v1/users/me');
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (e) {
+      return Left(mapException(e));
+    }
+  }
+
+  /// Change user password.
+  Future<Either<Failure, void>> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await _dio.post(
+        '/v1/users/me/password',
+        data: {'old_password': oldPassword, 'new_password': newPassword},
+      );
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (e) {
+      return Left(mapException(e));
+    }
+  }
 }
 
 @riverpod

@@ -107,6 +107,24 @@ class AuthRepository {
       ifRight: (response) => Right(response.data),
     );
   }
+
+  /// Permanently deletes the account and clears local credentials.
+  Future<Either<Failure, void>> deleteMe() async {
+    final result = await _remote.deleteMe();
+    await _storage.clearTokens();
+    return result;
+  }
+
+  /// Changes password for the authenticated user.
+  Future<Either<Failure, void>> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    return await _remote.changePassword(
+      oldPassword: oldPassword,
+      newPassword: newPassword,
+    );
+  }
 }
 
 @riverpod

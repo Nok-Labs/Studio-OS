@@ -33,4 +33,16 @@ class ProfileController extends _$ProfileController {
       },
     );
   }
+
+  /// Permanently deletes the account and invalidates profile state.
+  Future<Failure?> deleteAccount() async {
+    final result = await ref.read(authRepositoryProvider).deleteMe();
+    return result.fold(
+      ifLeft: (failure) => failure,
+      ifRight: (_) {
+        ref.invalidateSelf();
+        return null;
+      },
+    );
+  }
 }
