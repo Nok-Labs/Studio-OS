@@ -1,6 +1,7 @@
 #include "my_application.h"
 
 #include <flutter_linux/flutter_linux.h>
+#include <gtk/gtk.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
 #endif
@@ -13,6 +14,98 @@ struct _MyApplication {
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
+
+// App chrome, not Adwaita's @theme_bg_color. A stock GtkHeaderBar always
+// inherits the desktop theme, which is why it reads as "a GNOME app".
+static void apply_header_bar_css() {
+  const gchar* css =
+      "headerbar {"
+      "  min-height: 40px;"
+      "  padding: 4px 8px;"
+      "  background-image: none;"
+      "  background-color: #111113;"
+      "  border-bottom: 1px solid #27272A;"
+      "  box-shadow: none;"
+      "}"
+      "headerbar .brand {"
+      "  font-weight: 600;"
+      "  font-size: 13px;"
+      "  color: #FAFAFA;"
+      "}"
+      "headerbar button {"
+      "  min-width: 28px;"
+      "  min-height: 28px;"
+      "  padding: 0;"
+      "  border: none;"
+      "  border-radius: 6px;"
+      "  background: transparent;"
+      "  box-shadow: none;"
+      "  color: #A1A1AA;"
+      "}"
+      "headerbar button:hover { background-color: #26262A; color: #FAFAFA; }"
+      "headerbar button:active { background-color: #303034; }"
+      "headerbar button.close:hover { background-color: #EF4444; color: "
+      "#FAFAFA; }"
+      "headerbar:backdrop { background-color: #111113; }";
+
+  GtkCssProvider* provider = gtk_css_provider_new();
+  gtk_css_provider_load_from_data(provider, css, -1, nullptr);
+  gtk_style_context_add_provider_for_screen(
+      gdk_screen_get_default(), GTK_STYLE_PROVIDER(provider),
+      GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  g_object_unref(provider);
+}
+
+static void on_minimize_clicked(GtkButton*, GtkWindow* window) {
+  // GTK3's name for "minimize"; some Wayland compositors may ignore it.
+  gtk_window_iconify(window);
+}
+
+static void on_close_clicked(GtkButton*, GtkWindow* window) {
+  gtk_window_close(window);
+}
+
+static void update_maximize_icon(GtkWindow* window) {
+  auto* button =
+      GTK_WIDGET(g_object_get_data(G_OBJECT(window), "maximize-button"));
+  if (button == nullptr) return;
+  gtk_button_set_image(
+      GTK_BUTTON(button),
+      gtk_image_new_from_icon_name(gtk_window_is_maximized(window)
+                                       ? "window-restore-symbolic"
+                                       : "window-maximize-symbolic",
+                                   GTK_ICON_SIZE_BUTTON));
+}
+
+static void on_maximize_clicked(GtkButton*, GtkWindow* window) {
+  if (gtk_window_is_maximized(window)) {
+    gtk_window_unmaximize(window);
+  } else {
+    gtk_window_maximize(window);
+  }
+}
+
+static void on_maximized_notify(GObject* object, GParamSpec*, gpointer) {
+  update_maximize_icon(GTK_WINDOW(object));
+}
+
+static GtkWidget* new_title_button(const gchar* icon_name,
+                                   const gchar* tooltip,
+                                   const gchar* css_class,
+                                   GtkWindow* window,
+                                   GCallback callback) {
+  GtkWidget* button =
+      gtk_button_new_from_icon_name(icon_name, GTK_ICON_SIZE_BUTTON);
+  gtk_widget_set_tooltip_text(button, tooltip);
+  // Title buttons must never steal or retain keyboard focus from Flutter view.
+  gtk_widget_set_can_focus(button, FALSE);
+  gtk_widget_set_focus_on_click(button, FALSE);
+  if (css_class != nullptr) {
+    gtk_style_context_add_class(gtk_widget_get_style_context(button), css_class);
+  }
+  g_signal_connect(button, "clicked", callback, window);
+  return button;
+}
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
@@ -42,14 +135,39 @@ static void my_application_activate(GApplication* application) {
     }
   }
 #endif
+  apply_header_bar_css();
+
   if (use_header_bar) {
-    GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
-    gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "studio_os");
-    gtk_header_bar_set_show_close_button(header_bar, TRUE);
-    gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
+    GtkWidget* header_bar = gtk_header_bar_new();
+    gtk_widget_set_can_focus(header_bar, FALSE);
+    GtkHeaderBar* bar = GTK_HEADER_BAR(header_bar);
+
+    // App name centred as text; no logo, no icon.
+    GtkWidget* title = gtk_label_new("Studio OS");
+    gtk_style_context_add_class(gtk_widget_get_style_context(title), "brand");
+    gtk_header_bar_set_custom_title(bar, title);
+
+    // Controls grouped on the right, like a normal desktop app.
+    GtkWidget* maximize = new_title_button(
+        "window-maximize-symbolic", "Maximize", nullptr, window,
+        G_CALLBACK(on_maximize_clicked));
+    g_object_set_data(G_OBJECT(window), "maximize-button", maximize);
+    g_signal_connect(window, "notify::is-maximized",
+                     G_CALLBACK(on_maximized_notify), nullptr);
+
+    gtk_header_bar_pack_end(
+        bar, new_title_button("window-close-symbolic", "Close", "close",
+                              window, G_CALLBACK(on_close_clicked)));
+    gtk_header_bar_pack_end(bar, maximize);
+    gtk_header_bar_pack_end(
+        bar, new_title_button("window-minimize-symbolic", "Minimize", nullptr,
+                              window, G_CALLBACK(on_minimize_clicked)));
+
+    gtk_window_set_title(window, "Studio OS");
+    gtk_window_set_titlebar(window, header_bar);
+    gtk_widget_show_all(header_bar);
   } else {
-    gtk_window_set_title(window, "studio_os");
+    gtk_window_set_title(window, "Studio OS");
   }
 
   gtk_window_set_default_size(window, 1280, 720);
@@ -59,10 +177,10 @@ static void my_application_activate(GApplication* application) {
       project, self->dart_entrypoint_arguments);
 
   FlView* view = fl_view_new(project);
+  gtk_widget_set_can_focus(GTK_WIDGET(view), TRUE);
   GdkRGBA background_color;
-  // Background defaults to black, override it here if necessary, e.g. #00000000
-  // for transparent.
-  gdk_rgba_parse(&background_color, "#000000");
+  // Match the app's dark background so the pre-first-frame flash isn't black.
+  gdk_rgba_parse(&background_color, "#111113");
   fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
