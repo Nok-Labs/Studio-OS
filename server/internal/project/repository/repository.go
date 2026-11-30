@@ -54,7 +54,11 @@ type ProjectRepository interface {
 	// (UNIQUE(project_id, user_id)) surfaces as ErrAlreadyExists.
 	AddProjectMember(ctx context.Context, projectID, userID uuid.UUID) (db.ProjectMember, error)
 	GetProjectMember(ctx context.Context, projectID, userID uuid.UUID) (db.ProjectMember, error)
-	ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]db.ProjectMember, error)
+	// ListProjectMembers returns membership rows joined with the user's
+	// identity. The project owner is not included — they have no row.
+	ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]db.ListProjectMembersRow, error)
+	// GetUserWithProfile returns one user's public identity, or ErrNotFound.
+	GetUserWithProfile(ctx context.Context, userID uuid.UUID) (db.GetUserWithProfileRow, error)
 	RemoveProjectMember(ctx context.Context, projectID, userID uuid.UUID) error
 
 	// ===================================
@@ -229,9 +233,14 @@ func (repo *projectRepositoryImpl) GetProjectMember(ctx context.Context, project
 	return member, wrap(err)
 }
 
-func (repo *projectRepositoryImpl) ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]db.ProjectMember, error) {
+func (repo *projectRepositoryImpl) ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]db.ListProjectMembersRow, error) {
 	members, err := repo.queries.ListProjectMembers(ctx, projectID)
 	return members, wrap(err)
+}
+
+func (repo *projectRepositoryImpl) GetUserWithProfile(ctx context.Context, userID uuid.UUID) (db.GetUserWithProfileRow, error) {
+	user, err := repo.queries.GetUserWithProfile(ctx, userID)
+	return user, wrap(err)
 }
 
 func (repo *projectRepositoryImpl) RemoveProjectMember(ctx context.Context, projectID, userID uuid.UUID) error {

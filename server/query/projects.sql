@@ -52,8 +52,39 @@ WHERE project_id = $1
   AND user_id = $2;
 
 -- name: ListProjectMembers :many
-SELECT * FROM project_members
-WHERE project_id = $1;
+-- Membership rows with the person behind them. The owner has no membership
+-- row; the service prepends them so the client sees one team list.
+SELECT
+  pm.id,
+  pm.project_id,
+  pm.user_id,
+  pm.created_at,
+  u.email,
+  pr.first_name,
+  pr.last_name,
+  pr.username,
+  pr.display_name,
+  pr.avatar_url
+FROM project_members pm
+JOIN users u ON u.id = pm.user_id
+LEFT JOIN profiles pr ON pr.user_id = pm.user_id
+WHERE pm.project_id = $1
+ORDER BY pm.created_at ASC;
+
+-- name: GetUserWithProfile :one
+-- Public identity of one user. Used for the owner (no member row) and for
+-- the member returned by an add, so responses carry names, not just ids.
+SELECT
+  u.id,
+  u.email,
+  pr.first_name,
+  pr.last_name,
+  pr.username,
+  pr.display_name,
+  pr.avatar_url
+FROM users u
+LEFT JOIN profiles pr ON pr.user_id = u.id
+WHERE u.id = $1;
 
 -- name: RemoveProjectMember :exec
 DELETE FROM project_members

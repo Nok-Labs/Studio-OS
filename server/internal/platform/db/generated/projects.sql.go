@@ -201,25 +201,101 @@ func (q *Queries) GetTaskByID(ctx context.Context, id uuid.UUID) (Task, error) {
 	return i, err
 }
 
-const listProjectMembers = `-- name: ListProjectMembers :many
-SELECT id, project_id, user_id, created_at FROM project_members
-WHERE project_id = $1
+const getUserWithProfile = `-- name: GetUserWithProfile :one
+SELECT
+  u.id,
+  u.email,
+  pr.first_name,
+  pr.last_name,
+  pr.username,
+  pr.display_name,
+  pr.avatar_url
+FROM users u
+LEFT JOIN profiles pr ON pr.user_id = u.id
+WHERE u.id = $1
 `
 
-func (q *Queries) ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]ProjectMember, error) {
+type GetUserWithProfileRow struct {
+	ID          uuid.UUID   `json:"id"`
+	Email       string      `json:"email"`
+	FirstName   pgtype.Text `json:"first_name"`
+	LastName    pgtype.Text `json:"last_name"`
+	Username    pgtype.Text `json:"username"`
+	DisplayName pgtype.Text `json:"display_name"`
+	AvatarUrl   pgtype.Text `json:"avatar_url"`
+}
+
+// Public identity of one user. Used for the owner (no member row) and for
+// the member returned by an add, so responses carry names, not just ids.
+func (q *Queries) GetUserWithProfile(ctx context.Context, id uuid.UUID) (GetUserWithProfileRow, error) {
+	row := q.db.QueryRow(ctx, getUserWithProfile, id)
+	var i GetUserWithProfileRow
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.FirstName,
+		&i.LastName,
+		&i.Username,
+		&i.DisplayName,
+		&i.AvatarUrl,
+	)
+	return i, err
+}
+
+const listProjectMembers = `-- name: ListProjectMembers :many
+SELECT
+  pm.id,
+  pm.project_id,
+  pm.user_id,
+  pm.created_at,
+  u.email,
+  pr.first_name,
+  pr.last_name,
+  pr.username,
+  pr.display_name,
+  pr.avatar_url
+FROM project_members pm
+JOIN users u ON u.id = pm.user_id
+LEFT JOIN profiles pr ON pr.user_id = pm.user_id
+WHERE pm.project_id = $1
+ORDER BY pm.created_at ASC
+`
+
+type ListProjectMembersRow struct {
+	ID          uuid.UUID   `json:"id"`
+	ProjectID   uuid.UUID   `json:"project_id"`
+	UserID      uuid.UUID   `json:"user_id"`
+	CreatedAt   time.Time   `json:"created_at"`
+	Email       string      `json:"email"`
+	FirstName   pgtype.Text `json:"first_name"`
+	LastName    pgtype.Text `json:"last_name"`
+	Username    pgtype.Text `json:"username"`
+	DisplayName pgtype.Text `json:"display_name"`
+	AvatarUrl   pgtype.Text `json:"avatar_url"`
+}
+
+// Membership rows with the person behind them. The owner has no membership
+// row; the service prepends them so the client sees one team list.
+func (q *Queries) ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]ListProjectMembersRow, error) {
 	rows, err := q.db.Query(ctx, listProjectMembers, projectID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []ProjectMember{}
+	items := []ListProjectMembersRow{}
 	for rows.Next() {
-		var i ProjectMember
+		var i ListProjectMembersRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.ProjectID,
 			&i.UserID,
 			&i.CreatedAt,
+			&i.Email,
+			&i.FirstName,
+			&i.LastName,
+			&i.Username,
+			&i.DisplayName,
+			&i.AvatarUrl,
 		); err != nil {
 			return nil, err
 		}

@@ -27,12 +27,22 @@ type ProjectResponse struct {
 	UpdatedAt time.Time       `json:"updated_at"`
 }
 
-// ProjectMemberResponse is the wire shape of a membership grant.
+// ProjectMemberResponse is the wire shape of one person on a project team:
+// the membership grant (when one exists) plus the user's public identity.
+// The owner is included with is_owner true and a null id, since ownership is
+// not a membership row.
 type ProjectMemberResponse struct {
-	ID        uuid.UUID `json:"id"`
-	ProjectID uuid.UUID `json:"project_id"`
-	UserID    uuid.UUID `json:"user_id"`
-	CreatedAt time.Time `json:"created_at"`
+	ID          *uuid.UUID `json:"id"`
+	ProjectID   uuid.UUID  `json:"project_id"`
+	UserID      uuid.UUID  `json:"user_id"`
+	Email       string     `json:"email"`
+	FirstName   *string    `json:"first_name"`
+	LastName    *string    `json:"last_name"`
+	Username    *string    `json:"username"`
+	DisplayName *string    `json:"display_name"`
+	AvatarURL   *string    `json:"avatar_url"`
+	IsOwner     bool       `json:"is_owner"`
+	CreatedAt   time.Time  `json:"created_at"`
 }
 
 // TaskResponse is the wire shape of a task.
@@ -104,10 +114,17 @@ func projectListResponse(projects []model.Project) []ProjectResponse {
 
 func toMemberResponse(member model.ProjectMember) ProjectMemberResponse {
 	return ProjectMemberResponse{
-		ID:        member.ID,
-		ProjectID: member.ProjectID,
-		UserID:    member.UserID,
-		CreatedAt: member.CreatedAt,
+		ID:          member.ID,
+		ProjectID:   member.ProjectID,
+		UserID:      member.UserID,
+		Email:       member.Email,
+		FirstName:   member.FirstName,
+		LastName:    member.LastName,
+		Username:    member.Username,
+		DisplayName: member.DisplayName,
+		AvatarURL:   member.AvatarURL,
+		IsOwner:     member.IsOwner,
+		CreatedAt:   member.CreatedAt,
 	}
 }
 
