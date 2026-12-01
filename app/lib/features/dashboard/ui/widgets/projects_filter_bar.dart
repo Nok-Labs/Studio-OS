@@ -23,32 +23,12 @@ class ProjectsFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = ShadTheme.of(context).colorScheme;
-
     return Padding(
       padding: EdgeInsets.fromLTRB(insets.page, insets.stack, insets.page, 0),
       child: Row(
         children: [
           for (final filter in ProjectFilter.values) ...[
-            if (value == filter)
-              ShadButton.outline(
-                onPressed: () => onChanged(filter),
-                size: ShadButtonSize.sm,
-                height: 30,
-                backgroundColor: colors.muted,
-                hoverBackgroundColor: colors.muted,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(_labelFor(filter)),
-              )
-            else
-              ShadButton.ghost(
-                onPressed: () => onChanged(filter),
-                size: ShadButtonSize.sm,
-                height: 30,
-                foregroundColor: colors.mutedForeground,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(_labelFor(filter)),
-              ),
+            _chip(context, filter),
             if (filter != ProjectFilter.values.last)
               const SizedBox(width: UIConstants.xs),
           ],
@@ -63,6 +43,40 @@ class ProjectsFilterBar extends StatelessWidget {
               child: const Text('Create project'),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _chip(BuildContext context, ProjectFilter filter) {
+    final theme = Theme.of(context);
+    final colors = ShadTheme.of(context).colorScheme;
+    final selected = value == filter;
+    final foreground = selected ? colors.foreground : colors.mutedForeground;
+
+    return InkWell(
+      onTap: () => onChanged(filter),
+      borderRadius: BorderRadius.circular(999),
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      focusColor: Colors.transparent,
+      mouseCursor: SystemMouseCursors.click,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? colors.muted : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: selected ? colors.border : Colors.transparent,
+          ),
+        ),
+        child: Text(
+          _labelFor(filter),
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: foreground,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          ),
+        ),
       ),
     );
   }

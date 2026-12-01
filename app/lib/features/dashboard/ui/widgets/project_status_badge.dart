@@ -20,7 +20,7 @@ class ProjectStatusBadge extends StatelessWidget {
     return switch (label) {
       'active' => ShadBadge(child: text),
       'completed' => ShadBadge.outline(child: text),
-      'draft' || _ => ShadBadge.secondary(child: text),
+      _ => ShadBadge.secondary(child: text),
     };
   }
 }

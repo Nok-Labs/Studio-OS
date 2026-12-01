@@ -46,8 +46,6 @@ class DashboardScreen extends HookConsumerWidget {
     final showChrome = (view?.hasAny ?? false) || rawQuery.isNotEmpty;
 
     void createProject() => openCreateProject(context);
-    void openProject(String projectId) =>
-        context.goNamed('project', pathParameters: {'projectId': projectId});
 
     return CallbackShortcuts(
       bindings: {
@@ -104,14 +102,7 @@ class DashboardScreen extends HookConsumerWidget {
                             .setFilter(v),
                         onCreate: createProject,
                       ),
-                    Expanded(
-                      child: _DashboardBody(
-                        size: size,
-                        insets: insets,
-                        onCreate: createProject,
-                        onOpen: openProject,
-                      ),
-                    ),
+                    Expanded(child: _body(context, ref, size, insets)),
                   ],
                 ),
               ),
@@ -121,23 +112,13 @@ class DashboardScreen extends HookConsumerWidget {
       ),
     );
   }
-}
 
-class _DashboardBody extends ConsumerWidget {
-  const _DashboardBody({
-    required this.size,
-    required this.insets,
-    required this.onCreate,
-    required this.onOpen,
-  });
-
-  final WindowSize size;
-  final Insets insets;
-  final VoidCallback onCreate;
-  final void Function(String projectId) onOpen;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget _body(
+    BuildContext context,
+    WidgetRef ref,
+    WindowSize size,
+    Insets insets,
+  ) {
     final projectsAsync = ref.watch(filteredProjectsProvider);
     final filter = ref.watch(dashboardFilterProvider);
     final rawQuery = ref.watch(dashboardSearchQueryProvider).trim();
@@ -163,7 +144,7 @@ class _DashboardBody extends ConsumerWidget {
                 hasScrollBody: false,
                 child: ProjectsEmptyState(
                   insets: insets,
-                  onCreate: onCreate,
+                  onCreate: () => openCreateProject(context),
                   footer: showProfilePrompt
                       ? ProfilePromptCard(
                           onTap: () => context.goNamed('settings'),
@@ -201,7 +182,10 @@ class _DashboardBody extends ConsumerWidget {
               older: view.older,
               size: size,
               insets: insets,
-              onOpen: onOpen,
+              onOpen: (projectId) => context.goNamed(
+                'project',
+                pathParameters: {'projectId': projectId},
+              ),
             );
           },
         ),
