@@ -23,16 +23,20 @@ class ProjectsFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ShadTheme.of(context).colorScheme;
+
     return Padding(
       padding: EdgeInsets.fromLTRB(insets.page, insets.stack, insets.page, 0),
       child: Row(
         children: [
           for (final filter in ProjectFilter.values) ...[
             if (value == filter)
-              ShadButton.secondary(
+              ShadButton.outline(
                 onPressed: () => onChanged(filter),
                 size: ShadButtonSize.sm,
                 height: 30,
+                backgroundColor: colors.muted,
+                hoverBackgroundColor: colors.muted,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(_labelFor(filter)),
               )
@@ -41,6 +45,7 @@ class ProjectsFilterBar extends StatelessWidget {
                 onPressed: () => onChanged(filter),
                 size: ShadButtonSize.sm,
                 height: 30,
+                foregroundColor: colors.mutedForeground,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(_labelFor(filter)),
               ),
