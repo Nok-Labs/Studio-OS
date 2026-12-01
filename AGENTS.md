@@ -19,6 +19,7 @@
 ## Working rules / gotchas
 
 - Commit only on explicit instruction ("commit"). Check `git status` first and exclude the user's WIP; use conventional messages like `feat(server): ...`, `chore(swag): ...`.
+- `TODO.md` sections are logical commits. When a section is finished, stop and remind the user to commit it (with the section's suggested message) before starting the next one.
 - Default split: user owns screens/controllers; agent owns server + data layer (models/remote/repository) unless explicitly handed UI. The user runs no DB commands; agent owns migrations and verification. Keep replies short and direct.
 - Read `TODO.md` and `HANDOFF.md` before UI/scope work; they track active branch/PR plans and the deliberately minimal MVP (no roles, orgs, billing, invitations, milestones). Don't expand scope from `docs/**`.
 - Server layering is handler → service → repository → sqlc; project authorization lives in services, not handlers. New error codes must be mirrored in server `httperr.Classify` and Flutter `AppErrorView` in the same change.
