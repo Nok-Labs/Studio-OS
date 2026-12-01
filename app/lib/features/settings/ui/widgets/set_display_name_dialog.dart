@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
 import 'package:studio_os/core/presentation/toast/toast_extensions.dart';
-import 'package:studio_os/features/auth/data/models/profile.dart';
-import 'package:studio_os/features/auth/ui/profile/controllers/profile_controller.dart';
+import 'package:studio_os/features/settings/ui/controllers/set_display_name_controller.dart';
 
-/// Modal dialog card to set or edit first and last name using flutter_hooks.
+/// Modal dialog card to set or edit first and last name.
 class SetDisplayNameDialog extends HookConsumerWidget {
   const SetDisplayNameDialog({
     super.key,
@@ -35,7 +35,6 @@ class SetDisplayNameDialog extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = ShadTheme.of(context).colorScheme;
-
     final formKey = useMemoized(() => GlobalKey<ShadFormState>());
     final firstNameController = useTextEditingController(
       text: initialFirstName ?? '',
@@ -43,46 +42,32 @@ class SetDisplayNameDialog extends HookConsumerWidget {
     final lastNameController = useTextEditingController(
       text: initialLastName ?? '',
     );
-    final isLoading = useState(false);
-    final errorMessage = useState<String?>(null);
 
-    Future<void> handleSave() async {
-      final firstName = firstNameController.text.trim();
-      final lastName = lastNameController.text.trim();
+    final isLoading = ref.watch(setDisplayNameControllerProvider).isLoading;
 
-      if (firstName.isEmpty && lastName.isEmpty) {
-        errorMessage.value = 'Please enter at least a first name or last name.';
-        return;
-      }
+    ref.listen<AsyncValue<void>>(setDisplayNameControllerProvider, (
+      previous,
+      next,
+    ) {
+      next.whenOrNull(
+        error: (error, _) => context.showFailureToast(error),
+        data: (_) {
+          if (previous?.isLoading != true) return;
+          if (!context.mounted) return;
+          Navigator.of(context).pop();
+          context.showSuccessToast(title: 'Display name updated');
+        },
+      );
+    });
 
-      isLoading.value = true;
-      errorMessage.value = null;
-
-      final displayName = [
-        firstName,
-        lastName,
-      ].where((s) => s.isNotEmpty).join(' ');
-
-      final failure = await ref
-          .read(profileProvider.notifier)
-          .updateProfile(
-            ProfileUpdateRequest(
-              firstName: firstName.isNotEmpty ? firstName : null,
-              lastName: lastName.isNotEmpty ? lastName : null,
-              displayName: displayName.isNotEmpty ? displayName : null,
-            ),
-          );
-
-      isLoading.value = false;
-
-      if (!context.mounted) return;
-
-      if (failure != null) {
-        errorMessage.value = failure.message;
-        context.showErrorToast(title: failure.message);
-      } else {
-        Navigator.of(context).pop();
-        context.showSuccessToast(title: 'Display name updated');
+    void onSubmit() {
+      if (formKey.currentState?.saveAndValidate() ?? false) {
+        ref
+            .read(setDisplayNameControllerProvider.notifier)
+            .save(
+              firstName: firstNameController.text,
+              lastName: lastNameController.text,
+            );
       }
     }
 
@@ -93,17 +78,13 @@ class SetDisplayNameDialog extends HookConsumerWidget {
       ),
       actions: [
         ShadButton.outline(
-          onPressed: isLoading.value ? null : () => Navigator.of(context).pop(),
+          onPressed: isLoading ? null : () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
         ShadButton(
-          onPressed: isLoading.value ? null : handleSave,
-          child: isLoading.value
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
+          onPressed: isLoading ? null : onSubmit,
+          child: isLoading
+              ? SpinKitThreeBounce(size: 16, color: colors.primaryForeground)
               : const Text('Save'),
         ),
       ],
@@ -114,41 +95,32 @@ class SetDisplayNameDialog extends HookConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: UIConstants.md),
-            Text(
-              'First name',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: colors.foreground,
-              ),
-            ),
-            const SizedBox(height: UIConstants.xs),
-            ShadInput(
+            ShadInputFormField(
+              id: 'firstName',
+              label: const Text('First name'),
               controller: firstNameController,
               placeholder: const Text('First name'),
               autofocus: true,
+              enabled: !isLoading,
+              textInputAction: TextInputAction.next,
+              validator: (v) {
+                if (v.trim().isEmpty &&
+                    lastNameController.text.trim().isEmpty) {
+                  return 'Enter a first or last name';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: UIConstants.md),
-            Text(
-              'Last name',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: colors.foreground,
-              ),
-            ),
-            const SizedBox(height: UIConstants.xs),
-            ShadInput(
+            ShadInputFormField(
+              id: 'lastName',
+              label: const Text('Last name'),
               controller: lastNameController,
               placeholder: const Text('Last name'),
+              enabled: !isLoading,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => onSubmit(),
             ),
-            if (errorMessage.value != null) ...[
-              const SizedBox(height: UIConstants.sm),
-              Text(
-                errorMessage.value!,
-                style: TextStyle(color: colors.destructive, fontSize: 13),
-              ),
-            ],
             const SizedBox(height: UIConstants.sm),
           ],
         ),
