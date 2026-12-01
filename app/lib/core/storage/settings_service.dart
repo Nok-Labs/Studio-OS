@@ -18,19 +18,6 @@ class SettingsService {
   }
 
   //============================================================================
-  // ONBOARDING
-  //============================================================================
-  static const hasCompletedOnboardingKey = 'has_completed_onboarding';
-
-  // Sets the hasCompltedOnboarding key to true
-  Future<void> setHasCompletedOnboarding() async {
-    await _sharedPrefs.setBool(hasCompletedOnboardingKey, true);
-  }
-
-  bool get hasCompletedOnboarding =>
-      _sharedPrefs.getBool(hasCompletedOnboardingKey) ?? false;
-
-  //============================================================================
   // THEME
   //============================================================================
   static const themeModeKey = 'theme_mode';

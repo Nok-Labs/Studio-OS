@@ -15,7 +15,7 @@ import 'package:studio_os/features/projects/ui/tabs/settings_tab.dart';
 import 'package:studio_os/features/projects/ui/tabs/tasks_tab.dart';
 import 'package:studio_os/features/projects/ui/tabs/team_tab.dart';
 import 'package:studio_os/features/settings/ui/settings_screen.dart'
-    show SettingsScreen, SettingsSectionType;
+    show SettingsScreen;
 
 part 'router.g.dart';
 
@@ -134,15 +134,6 @@ GoRouter router(Ref ref) {
         path: '/settings',
         name: 'settings',
         builder: (context, state) => const SettingsScreen(),
-        routes: [
-          GoRoute(
-            path: 'profile',
-            name: 'settingsProfile',
-            builder: (context, state) => const SettingsScreen(
-              initialSection: SettingsSectionType.general,
-            ),
-          ),
-        ],
       ),
 
       // The shell hangs off the parameterized project route. go_router does
