@@ -169,7 +169,7 @@ class _Identity extends StatelessWidget {
   }
 }
 
-/// Light / system / dark, using [ShadToggleGroup].
+/// Light / system / dark, as a three-way segmented toggle.
 class _AppearanceRow extends StatelessWidget {
   const _AppearanceRow({required this.mode, required this.onChanged});
 
@@ -206,33 +206,83 @@ class _AppearanceRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: UIConstants.sm),
-          ShadTabs<ThemeMode>(
-            value: mode,
-            onChanged: onChanged,
-            tabs: [
-              for (final (value, icon, label) in const [
-                (ThemeMode.light, LucideIcons.sun, 'Light'),
-                (ThemeMode.system, LucideIcons.monitor, 'System'),
-                (ThemeMode.dark, LucideIcons.moon, 'Dark'),
-              ])
-                ShadTab(
-                  value: value,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: UIConstants.xs,
-                    vertical: 6,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(icon, size: 14),
-                      const SizedBox(width: UIConstants.xs),
-                      Text(label, style: theme.textTheme.labelMedium),
-                    ],
-                  ),
+          Container(
+            height: 36,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: colors.muted,
+              borderRadius: BorderRadius.circular(UIConstants.sm),
+            ),
+            child: Row(
+              children: [
+                _option(
+                  context,
+                  icon: LucideIcons.sun,
+                  label: 'Light',
+                  value: ThemeMode.light,
                 ),
-            ],
+                _option(
+                  context,
+                  icon: LucideIcons.monitor,
+                  label: 'System',
+                  value: ThemeMode.system,
+                ),
+                _option(
+                  context,
+                  icon: LucideIcons.moon,
+                  label: 'Dark',
+                  value: ThemeMode.dark,
+                ),
+              ],
+            ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _option(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required ThemeMode value,
+  }) {
+    final theme = Theme.of(context);
+    final colors = ShadTheme.of(context).colorScheme;
+    final selected = mode == value;
+    final foreground = selected ? colors.primary : colors.mutedForeground;
+
+    return Expanded(
+      child: InkWell(
+        onTap: () => onChanged(value),
+        borderRadius: BorderRadius.circular(UIConstants.sm - 2),
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        focusColor: Colors.transparent,
+        mouseCursor: SystemMouseCursors.click,
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            // The selected segment lifts off the track in the brand tint.
+            color: selected ? colors.brandSurface : Colors.transparent,
+            borderRadius: BorderRadius.circular(UIConstants.sm - 2),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 15, color: foreground),
+              const SizedBox(width: UIConstants.xs),
+              Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: foreground,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
