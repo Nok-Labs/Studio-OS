@@ -9,6 +9,11 @@ import 'package:studio_os/features/auth/ui/reset_password/forgot_password_screen
 import 'package:studio_os/features/auth/ui/reset_password/reset_password_screen.dart';
 import 'package:studio_os/features/auth/ui/verify/verify_screen.dart';
 import 'package:studio_os/features/dashboard/ui/dashboard_screen.dart';
+import 'package:studio_os/features/projects/ui/project_shell.dart';
+import 'package:studio_os/features/projects/ui/tabs/overview_tab.dart';
+import 'package:studio_os/features/projects/ui/tabs/settings_tab.dart';
+import 'package:studio_os/features/projects/ui/tabs/tasks_tab.dart';
+import 'package:studio_os/features/projects/ui/tabs/team_tab.dart';
 import 'package:studio_os/features/settings/ui/settings_screen.dart'
     show SettingsScreen, SettingsSectionType;
 
@@ -136,6 +141,71 @@ GoRouter router(Ref ref) {
             builder: (context, state) => const SettingsScreen(
               initialSection: SettingsSectionType.general,
             ),
+          ),
+        ],
+      ),
+
+      // The shell hangs off the parameterized project route. go_router does
+      // not allow path parameters on a StatefulShellBranch's default route,
+      // so the tabs are parameter-free children and the bare project URL
+      // redirects to the overview tab.
+      GoRoute(
+        path: '/projects/:projectId',
+        redirect: (context, state) => state.uri.pathSegments.length == 2
+            ? '/projects/${state.pathParameters['projectId']}/overview'
+            : null,
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (context, state, navigationShell) => ProjectShell(
+              projectId: state.pathParameters['projectId'] ?? '',
+              navigationShell: navigationShell,
+            ),
+            branches: [
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: 'overview',
+                    name: 'project',
+                    builder: (context, state) => ProjectOverviewTab(
+                      projectId: state.pathParameters['projectId']!,
+                    ),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: 'tasks',
+                    name: 'projectTasks',
+                    builder: (context, state) => ProjectTasksTab(
+                      projectId: state.pathParameters['projectId']!,
+                    ),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: 'team',
+                    name: 'projectTeam',
+                    builder: (context, state) => ProjectTeamTab(
+                      projectId: state.pathParameters['projectId']!,
+                    ),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: 'settings',
+                    name: 'projectSettings',
+                    builder: (context, state) => ProjectSettingsTab(
+                      projectId: state.pathParameters['projectId']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),

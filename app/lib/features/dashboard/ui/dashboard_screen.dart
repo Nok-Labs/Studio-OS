@@ -47,6 +47,8 @@ class DashboardScreen extends HookConsumerWidget {
     final showChrome = hasProjects || query.isNotEmpty;
 
     void createProject() => openCreateProject(context);
+    void openProject(String projectId) =>
+        context.goNamed('project', pathParameters: {'projectId': projectId});
 
     return CallbackShortcuts(
       bindings: {
@@ -110,6 +112,7 @@ class DashboardScreen extends HookConsumerWidget {
                         insets: insets,
                         projectsAsync: projectsAsync,
                         onCreate: createProject,
+                        onOpen: openProject,
                         query: query,
                         rawQuery: rawQuery,
                         filter: filter.value,
@@ -137,6 +140,7 @@ class DashboardScreen extends HookConsumerWidget {
     required Insets insets,
     required AsyncValue<List<ProjectData>> projectsAsync,
     required VoidCallback onCreate,
+    required void Function(String projectId) onOpen,
     required String query,
     required String rawQuery,
     required ProjectFilter filter,
@@ -150,6 +154,7 @@ class DashboardScreen extends HookConsumerWidget {
           size,
           insets,
           onCreate,
+          onOpen,
           query,
           rawQuery,
           filter,
@@ -173,6 +178,7 @@ class DashboardScreen extends HookConsumerWidget {
     WindowSize size,
     Insets insets,
     VoidCallback onCreate,
+    void Function(String projectId) onOpen,
     String query,
     String rawQuery,
     ProjectFilter filter,
@@ -224,7 +230,12 @@ class DashboardScreen extends HookConsumerWidget {
           );
         }
 
-        return ProjectsList(projects: filtered, size: size, insets: insets);
+        return ProjectsList(
+          projects: filtered,
+          size: size,
+          insets: insets,
+          onOpen: onOpen,
+        );
       },
     );
   }

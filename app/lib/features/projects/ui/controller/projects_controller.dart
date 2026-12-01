@@ -61,23 +61,15 @@ class ProjectsController extends _$ProjectsController {
     sorted.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return sorted;
   }
-}
 
-/// One project for the detail screen, cached per id. Watching
-/// `projectProvider(id)` gives the screen loading and error states for free —
-/// a single-project fetch gets its own controller, never a method hanging off
-/// the list controller.
-@Riverpod(name: 'projectProvider')
-class ProjectController extends _$ProjectController {
-  @override
-  Future<ProjectData> build(String projectId) async {
-    final result = await ref
-        .read(projectRepositoryProvider)
-        .getProject(projectId);
-
-    return result.fold(
-      ifLeft: (failure) => throw failure,
-      ifRight: (project) => project,
-    );
+  /// Finds one project in the loaded list. Null while loading or when absent.
+  /// Single-project screens read from [projectsProvider] instead of keeping a
+  /// second controller in sync.
+  static ProjectData? fromList(List<ProjectData>? projects, String id) {
+    if (projects == null) return null;
+    for (final project in projects) {
+      if (project.id == id) return project;
+    }
+    return null;
   }
 }

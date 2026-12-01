@@ -18,11 +18,13 @@ class ProjectsList extends StatelessWidget {
     required this.projects,
     required this.size,
     required this.insets,
+    required this.onOpen,
   });
 
   final List<ProjectData> projects;
   final WindowSize size;
   final Insets insets;
+  final void Function(String projectId) onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +48,12 @@ class ProjectsList extends StatelessWidget {
       slivers: [
         if (recents.isNotEmpty) ...[
           _SectionHeader(label: 'Recents', insets: insets, top: insets.section),
-          _ProjectGroup(projects: recents, size: size, insets: insets),
+          _ProjectGroup(
+            projects: recents,
+            size: size,
+            insets: insets,
+            onOpen: onOpen,
+          ),
         ],
         if (older.isNotEmpty) ...[
           _SectionHeader(
@@ -59,6 +66,7 @@ class ProjectsList extends StatelessWidget {
             size: size,
             insets: insets,
             bottom: bottom,
+            onOpen: onOpen,
           ),
         ] else
           SliverPadding(padding: EdgeInsets.only(bottom: bottom)),
@@ -108,12 +116,14 @@ class _ProjectGroup extends StatelessWidget {
     required this.projects,
     required this.size,
     required this.insets,
+    required this.onOpen,
     this.bottom = 0,
   });
 
   final List<ProjectData> projects;
   final WindowSize size;
   final Insets insets;
+  final void Function(String projectId) onOpen;
   final double bottom;
 
   @override
@@ -126,8 +136,10 @@ class _ProjectGroup extends StatelessWidget {
         sliver: SliverList.separated(
           itemCount: projects.length,
           separatorBuilder: (_, _) => SizedBox(height: insets.stack),
-          itemBuilder: (context, index) =>
-              ProjectCard(project: projects[index], onTap: () {}),
+          itemBuilder: (context, index) => ProjectCard(
+            project: projects[index],
+            onTap: () => onOpen(projects[index].id),
+          ),
         ),
       );
     }
@@ -142,8 +154,10 @@ class _ProjectGroup extends StatelessWidget {
           crossAxisSpacing: insets.stack,
         ),
         itemCount: projects.length,
-        itemBuilder: (context, index) =>
-            ProjectCard(project: projects[index], onTap: () {}),
+        itemBuilder: (context, index) => ProjectCard(
+          project: projects[index],
+          onTap: () => onOpen(projects[index].id),
+        ),
       ),
     );
   }

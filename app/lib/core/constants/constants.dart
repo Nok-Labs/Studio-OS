@@ -36,4 +36,8 @@ class UIConstants {
   static const double lg = 24;
   static const double xl = 32;
   static const double xxl = 48;
+
+  // Project workspace rail widths (dp)
+  static const double projectRailWidth = 280;
+  static const double projectRailCollapsedWidth = 64;
 }
