@@ -7,41 +7,24 @@ import 'package:studio_os/features/projects/data/models/project.dart';
 import 'package:studio_os/features/dashboard/ui/widgets/project_card.dart';
 
 /// Projects split into Recents and Older.
-///
-/// Recents: updated in the last 7 days, most recent first, capped at 3.
-/// If nothing qualifies by age, the 3 most recently updated projects are
-/// promoted so the section never looks arbitrary-empty. Everything else is
-/// Older.
 class ProjectsList extends StatelessWidget {
   const ProjectsList({
     super.key,
-    required this.projects,
+    required this.recents,
+    required this.older,
     required this.size,
     required this.insets,
     required this.onOpen,
   });
 
-  final List<ProjectData> projects;
+  final List<ProjectData> recents;
+  final List<ProjectData> older;
   final WindowSize size;
   final Insets insets;
   final void Function(String projectId) onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final sorted = [...projects]
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-    final cutoff = DateTime.now().subtract(const Duration(days: 7));
-
-    var recents = sorted.where((p) => p.updatedAt.isAfter(cutoff)).toList();
-    if (recents.isEmpty) {
-      recents = sorted.take(3).toList();
-    } else if (recents.length > 3) {
-      recents = recents.take(3).toList();
-    }
-
-    final recentIds = recents.map((p) => p.id).toSet();
-    final older = sorted.where((p) => !recentIds.contains(p.id)).toList();
-
     final bottom = insets.section + MediaQuery.paddingOf(context).bottom;
 
     return SliverMainAxisGroup(

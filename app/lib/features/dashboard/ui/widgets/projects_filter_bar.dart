@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
 import 'package:studio_os/core/presentation/layout/responsive.dart';
-
-enum ProjectFilter { all, draft, active, completed }
+import 'package:studio_os/features/dashboard/ui/controller/dashboard_controller.dart';
 
 /// Narrows the visible projects by status and optionally hosts page-level actions.
 ///
