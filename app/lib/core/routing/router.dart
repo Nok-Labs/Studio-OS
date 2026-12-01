@@ -53,7 +53,11 @@ GoRouter router(Ref ref) {
         const protectedRoutes = ['/', '/dashboard'];
         final isSettingsRoute =
             path == '/settings' || path.startsWith('/settings/');
-        return protectedRoutes.contains(path) || isSettingsRoute
+        final isProjectsRoute =
+            path == '/projects' || path.startsWith('/projects/');
+        return protectedRoutes.contains(path) ||
+                isSettingsRoute ||
+                isProjectsRoute
             ? '/login'
             : null;
       }
