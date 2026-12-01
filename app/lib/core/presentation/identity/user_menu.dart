@@ -209,22 +209,27 @@ class _AppearanceRow extends StatelessWidget {
           ShadTabs<ThemeMode>(
             value: mode,
             onChanged: onChanged,
-            tabs: const [
-              ShadTab(
-                value: ThemeMode.light,
-                leading: Icon(LucideIcons.sun, size: 15),
-                child: Text('Light'),
-              ),
-              ShadTab(
-                value: ThemeMode.system,
-                leading: Icon(LucideIcons.monitor, size: 15),
-                child: Text('System'),
-              ),
-              ShadTab(
-                value: ThemeMode.dark,
-                leading: Icon(LucideIcons.moon, size: 15),
-                child: Text('Dark'),
-              ),
+            tabs: [
+              for (final (value, icon, label) in const [
+                (ThemeMode.light, LucideIcons.sun, 'Light'),
+                (ThemeMode.system, LucideIcons.monitor, 'System'),
+                (ThemeMode.dark, LucideIcons.moon, 'Dark'),
+              ])
+                ShadTab(
+                  value: value,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: UIConstants.xs,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 14),
+                      const SizedBox(width: UIConstants.xs),
+                      Text(label, style: theme.textTheme.labelMedium),
+                    ],
+                  ),
+                ),
             ],
           ),
         ],
