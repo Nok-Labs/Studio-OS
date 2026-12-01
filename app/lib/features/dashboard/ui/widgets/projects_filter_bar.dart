@@ -28,16 +28,22 @@ class ProjectsFilterBar extends StatelessWidget {
       child: Row(
         children: [
           for (final filter in ProjectFilter.values) ...[
-            _FilterChip(
-              label: switch (filter) {
-                ProjectFilter.all => 'All',
-                ProjectFilter.draft => 'Draft',
-                ProjectFilter.active => 'Active',
-                ProjectFilter.completed => 'Completed',
-              },
-              selected: value == filter,
-              onTap: () => onChanged(filter),
-            ),
+            if (value == filter)
+              ShadButton.secondary(
+                onPressed: () => onChanged(filter),
+                size: ShadButtonSize.sm,
+                height: 30,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(_labelFor(filter)),
+              )
+            else
+              ShadButton.ghost(
+                onPressed: () => onChanged(filter),
+                size: ShadButtonSize.sm,
+                height: 30,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(_labelFor(filter)),
+              ),
             if (filter != ProjectFilter.values.last)
               const SizedBox(width: UIConstants.xs),
           ],
@@ -55,45 +61,11 @@ class ProjectsFilterBar extends StatelessWidget {
       ),
     );
   }
-}
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = ShadTheme.of(context).colorScheme;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? colors.secondary : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected ? colors.border : Colors.transparent,
-          ),
-        ),
-        child: Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: selected ? colors.foreground : colors.mutedForeground,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
-      ),
-    );
-  }
+  String _labelFor(ProjectFilter filter) => switch (filter) {
+    ProjectFilter.all => 'All',
+    ProjectFilter.draft => 'Draft',
+    ProjectFilter.active => 'Active',
+    ProjectFilter.completed => 'Completed',
+  };
 }

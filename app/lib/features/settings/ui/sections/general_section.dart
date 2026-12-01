@@ -6,7 +6,6 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
 import 'package:studio_os/core/presentation/toast/toast_extensions.dart';
 import 'package:studio_os/core/providers/theme_provider.dart';
-import 'package:studio_os/core/theme/color_scheme.dart';
 import 'package:studio_os/features/auth/controllers/session_controller.dart';
 import 'package:studio_os/features/auth/data/models/profile.dart';
 import 'package:studio_os/features/auth/ui/profile/controllers/profile_controller.dart';
@@ -108,49 +107,10 @@ class GeneralSection extends HookConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isVerified
-                            ? colors.brandSurface
-                            : colors.muted.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isVerified
-                              ? colors.primary.withValues(alpha: 0.3)
-                              : colors.border,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: isVerified
-                                  ? colors.primary
-                                  : colors.mutedForeground,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            isVerified ? 'Verified' : 'Unverified',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: isVerified
-                                  ? colors.primary
-                                  : colors.mutedForeground,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    if (isVerified)
+                      const ShadBadge(child: Text('Verified'))
+                    else
+                      const ShadBadge.secondary(child: Text('Unverified')),
                     const SizedBox(width: UIConstants.sm),
                     Text(
                       email,

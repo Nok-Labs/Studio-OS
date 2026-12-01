@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
 import 'package:studio_os/core/presentation/identity/user_avatar.dart';
@@ -13,7 +15,7 @@ import 'package:studio_os/core/theme/color_scheme.dart';
 /// Callbacks, not providers — the header is chrome, so the screen decides
 /// where settings goes, what logging out does, and which theme the app should
 /// be in.
-class UserMenu extends StatefulWidget {
+class UserMenu extends HookConsumerWidget {
   const UserMenu({
     super.key,
     required this.displayName,
@@ -41,30 +43,19 @@ class UserMenu extends StatefulWidget {
   final double avatarSize;
 
   @override
-  State<UserMenu> createState() => _UserMenuState();
-}
-
-class _UserMenuState extends State<UserMenu> {
-  final _controller = ShadPopoverController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  /// Close first, then act: the menu should never linger over a new route.
-  void _run(VoidCallback action) {
-    _controller.hide();
-    action();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = ShadTheme.of(context).colorScheme;
+    final controller = useMemoized(() => ShadPopoverController());
+    useEffect(() => controller.dispose, [controller]);
+
+    /// Close first, then act: the menu should never linger over a new route.
+    void run(VoidCallback action) {
+      controller.hide();
+      action();
+    }
 
     return ShadPopover(
-      controller: _controller,
+      controller: controller,
       // Menu padding is tighter than the default popover: rows own their inset.
       padding: const EdgeInsets.all(4),
       // follower (menu) top-right onto the target's (avatar) bottom-right, so
@@ -83,28 +74,21 @@ class _UserMenuState extends State<UserMenu> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Identity(
-                name: widget.name,
-                email: widget.email,
-                displayName: widget.displayName,
-              ),
+              _Identity(name: name, email: email, displayName: displayName),
               Divider(height: 1, color: colors.border),
 
               _MenuRow(
                 icon: LucideIcons.settings,
                 label: 'Settings',
                 iconColor: colors.mutedForeground,
-                onTap: () => _run(widget.onSettings),
+                onTap: () => run(onSettings),
               ),
 
               Divider(height: 1, color: colors.border),
 
               // A control, not a destination: the menu stays open while the
               // theme changes, so you can see what you picked.
-              _AppearanceRow(
-                mode: widget.themeMode,
-                onChanged: widget.onThemeModeChanged,
-              ),
+              _AppearanceRow(mode: themeMode, onChanged: onThemeModeChanged),
 
               Divider(height: 1, color: colors.border),
 
@@ -114,16 +98,16 @@ class _UserMenuState extends State<UserMenu> {
                 label: 'Log out',
                 color: colors.destructive,
                 hoverColor: colors.destructiveSurface,
-                onTap: () => _run(widget.onLogOut),
+                onTap: () => run(onLogOut),
               ),
             ],
           ),
         ),
       ),
       child: UserAvatar(
-        displayName: widget.displayName,
-        size: widget.avatarSize,
-        onTap: _controller.toggle,
+        displayName: displayName,
+        size: avatarSize,
+        onTap: controller.toggle,
       ),
     );
   }
@@ -147,7 +131,10 @@ class _Identity extends StatelessWidget {
     final colors = ShadTheme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.all(UIConstants.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: UIConstants.md,
+        vertical: UIConstants.sm,
+      ),
       child: Row(
         children: [
           UserAvatar(displayName: displayName, size: 32),
@@ -155,26 +142,24 @@ class _Identity extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
+                  style: theme.textTheme.labelMedium?.copyWith(
                     color: colors.popoverForeground,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                if (email.isNotEmpty)
-                  Text(
-                    email,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.mutedForeground,
-                    ),
+                Text(
+                  email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.mutedForeground,
                   ),
+                ),
               ],
             ),
           ),
@@ -184,7 +169,7 @@ class _Identity extends StatelessWidget {
   }
 }
 
-/// Light / system / dark, as a three-way segmented toggle.
+/// Light / system / dark, using [ShadToggleGroup].
 class _AppearanceRow extends StatelessWidget {
   const _AppearanceRow({required this.mode, required this.onChanged});
 
@@ -221,87 +206,28 @@ class _AppearanceRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: UIConstants.sm),
-          Container(
-            height: 36,
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: colors.muted,
-              borderRadius: BorderRadius.circular(UIConstants.sm),
-            ),
-            child: Row(
-              children: [
-                _ThemeOption(
-                  icon: LucideIcons.sun,
-                  label: 'Light',
-                  selected: mode == ThemeMode.light,
-                  onTap: () => onChanged(ThemeMode.light),
-                ),
-                _ThemeOption(
-                  icon: LucideIcons.monitor,
-                  label: 'System',
-                  selected: mode == ThemeMode.system,
-                  onTap: () => onChanged(ThemeMode.system),
-                ),
-                _ThemeOption(
-                  icon: LucideIcons.moon,
-                  label: 'Dark',
-                  selected: mode == ThemeMode.dark,
-                  onTap: () => onChanged(ThemeMode.dark),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ThemeOption extends StatelessWidget {
-  const _ThemeOption({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = ShadTheme.of(context).colorScheme;
-    final foreground = selected ? colors.primary : colors.mutedForeground;
-
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(UIConstants.sm - 2),
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            // The selected segment lifts off the track in the brand tint.
-            color: selected ? colors.brandSurface : Colors.transparent,
-            borderRadius: BorderRadius.circular(UIConstants.sm - 2),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 15, color: foreground),
-              const SizedBox(width: UIConstants.xs),
-              Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: foreground,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                ),
+          ShadTabs<ThemeMode>(
+            value: mode,
+            onChanged: onChanged,
+            tabs: const [
+              ShadTab(
+                value: ThemeMode.light,
+                leading: Icon(LucideIcons.sun, size: 15),
+                child: Text('Light'),
+              ),
+              ShadTab(
+                value: ThemeMode.system,
+                leading: Icon(LucideIcons.monitor, size: 15),
+                child: Text('System'),
+              ),
+              ShadTab(
+                value: ThemeMode.dark,
+                leading: Icon(LucideIcons.moon, size: 15),
+                child: Text('Dark'),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
@@ -320,13 +246,8 @@ class _MenuRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-
-  /// Text colour; defaults to the popover foreground.
   final Color? color;
-
-  /// Icon colour when it should differ from the text (e.g. brand tint).
   final Color? iconColor;
-
   final Color? hoverColor;
 
   @override
@@ -337,7 +258,7 @@ class _MenuRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(UIConstants.sm),
+      borderRadius: BorderRadius.circular(UIConstants.sm - 2),
       hoverColor: hoverColor ?? colors.accent,
       child: Padding(
         padding: const EdgeInsets.symmetric(
