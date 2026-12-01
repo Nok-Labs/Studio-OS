@@ -50,7 +50,7 @@ class ProjectsSearchBar extends StatelessWidget {
                   border: Border.all(color: colors.border),
                 ),
                 child: Text(
-                  'Ctrl /',
+                  'Ctrl+F',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colors.mutedForeground,
                     fontSize: 11,
