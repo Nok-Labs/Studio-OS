@@ -27,6 +27,7 @@ class ProjectTasksTab extends HookConsumerWidget {
     final searchController = useTextEditingController();
     final allMine = useState(false);
     final board = useState(size != WindowSize.compact);
+    final selected = useState<TaskData?>(null);
 
     final async = allMine.value
         ? ref.watch(myTasksProvider)
@@ -90,9 +91,32 @@ class ProjectTasksTab extends HookConsumerWidget {
                   message: 'Tasks in this scope will show up here.',
                 );
               }
-              return board.value
-                  ? _Board(tasks: filtered, insets: insets)
-                  : _List(tasks: filtered, insets: insets);
+              final content = board.value
+                  ? _Board(
+                      tasks: filtered,
+                      insets: insets,
+                      onSelect: (task) => selected.value = task,
+                    )
+                  : _List(
+                      tasks: filtered,
+                      insets: insets,
+                      onSelect: (task) => selected.value = task,
+                    );
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < 900) return content;
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: content),
+                      SizedBox(
+                        width: 340,
+                        child: _Detail(task: selected.value, insets: insets),
+                      ),
+                    ],
+                  );
+                },
+              );
             },
           ),
         ),
@@ -139,10 +163,15 @@ class _Chip extends StatelessWidget {
 }
 
 class _List extends StatelessWidget {
-  const _List({required this.tasks, required this.insets});
+  const _List({
+    required this.tasks,
+    required this.insets,
+    required this.onSelect,
+  });
 
   final List<TaskData> tasks;
   final Insets insets;
+  final ValueChanged<TaskData> onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +203,7 @@ class _List extends StatelessWidget {
             ),
             const SizedBox(height: UIConstants.sm),
             for (final task in groups[group]!) ...[
-              _TaskCard(task: task),
+              _TaskCard(task: task, onTap: () => onSelect(task)),
               const SizedBox(height: UIConstants.sm),
             ],
             SizedBox(height: insets.section),
@@ -193,10 +222,15 @@ class _List extends StatelessWidget {
 }
 
 class _Board extends StatelessWidget {
-  const _Board({required this.tasks, required this.insets});
+  const _Board({
+    required this.tasks,
+    required this.insets,
+    required this.onSelect,
+  });
 
   final List<TaskData> tasks;
   final Insets insets;
+  final ValueChanged<TaskData> onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +261,7 @@ class _Board extends StatelessWidget {
                   for (final task in tasks.where(
                     (t) => t.status == status,
                   )) ...[
-                    _TaskCard(task: task),
+                    _TaskCard(task: task, onTap: () => onSelect(task)),
                     const SizedBox(height: UIConstants.sm),
                   ],
                 ],
@@ -242,35 +276,107 @@ class _Board extends StatelessWidget {
 }
 
 class _TaskCard extends StatelessWidget {
-  const _TaskCard({required this.task});
+  const _TaskCard({required this.task, required this.onTap});
 
   final TaskData task;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = ShadTheme.of(context).colorScheme;
-    return ShadCard(
-      padding: const EdgeInsets.all(UIConstants.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            task.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: colors.foreground,
-              fontWeight: FontWeight.w600,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(UIConstants.sm),
+      child: ShadCard(
+        padding: const EdgeInsets.all(UIConstants.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              task.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: colors.foreground,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          const SizedBox(height: UIConstants.xs),
-          Text(
-            '${task.area} · ${task.assigneeId == null ? 'unassigned' : 'assigned'}',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: colors.mutedForeground),
-          ),
-        ],
+            const SizedBox(height: UIConstants.xs),
+            Text(
+              '${task.area} · ${task.assigneeId == null ? 'unassigned' : 'assigned'}',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.mutedForeground),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Detail extends StatelessWidget {
+  const _Detail({required this.task, required this.insets});
+
+  final TaskData? task;
+  final Insets insets;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ShadTheme.of(context).colorScheme;
+    final task = this.task;
+    if (task == null) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          UIConstants.md,
+          insets.section,
+          insets.page,
+          insets.section,
+        ),
+        child: Text(
+          'Select a task to see its details.',
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: colors.mutedForeground),
+        ),
+      );
+    }
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        UIConstants.md,
+        insets.section,
+        insets.page,
+        insets.section,
+      ),
+      child: ShadCard(
+        padding: const EdgeInsets.all(UIConstants.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(task.title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: UIConstants.sm),
+            Text(
+              'Status  ${task.status}',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.mutedForeground),
+            ),
+            const SizedBox(height: UIConstants.xs),
+            Text(
+              'Area  ${task.area}',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.mutedForeground),
+            ),
+            const SizedBox(height: UIConstants.xs),
+            Text(
+              'Due  ${task.dueDate?.toString() ?? 'none'}',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.mutedForeground),
+            ),
+          ],
+        ),
       ),
     );
   }

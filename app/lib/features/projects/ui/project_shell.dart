@@ -77,6 +77,13 @@ class ProjectShell extends HookConsumerWidget {
                 selectedIndex: navigationShell.currentIndex,
                 onSelect: select,
                 insets: insets,
+              )
+            else
+              _desktopBreadcrumb(
+                context,
+                project: project,
+                selectedIndex: navigationShell.currentIndex,
+                insets: insets,
               ),
             Expanded(child: navigationShell),
           ],
@@ -177,6 +184,31 @@ class ProjectShell extends HookConsumerWidget {
                   ),
           ),
           const SizedBox(height: UIConstants.xs),
+          _railItem(
+            context,
+            icon: LucideIcons.listTodo,
+            label: 'My tasks',
+            expanded: expanded,
+            selected: false,
+            onTap: () => context.goNamed('dashboard'),
+          ),
+          _railItem(
+            context,
+            icon: LucideIcons.folder,
+            label: 'Projects',
+            expanded: expanded,
+            selected: false,
+            onTap: () => context.goNamed('projects'),
+          ),
+          _railItem(
+            context,
+            icon: LucideIcons.settings,
+            label: 'Settings',
+            expanded: expanded,
+            selected: false,
+            onTap: () => context.goNamed('settings'),
+          ),
+          Divider(height: UIConstants.md, color: colors.border),
           for (var i = 0; i < _destinations.length; i++)
             _railItem(
               context,
@@ -447,6 +479,29 @@ class ProjectShell extends HookConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _desktopBreadcrumb(
+    BuildContext context, {
+    required ProjectData? project,
+    required int selectedIndex,
+    required Insets insets,
+  }) {
+    final colors = ShadTheme.of(context).colorScheme;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        insets.page,
+        insets.stack,
+        insets.page,
+        UIConstants.xs,
+      ),
+      child: Text(
+        'Projects  ›  ${project?.name ?? 'Project'}  ›  ${_destinations[selectedIndex].label}',
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: colors.mutedForeground),
       ),
     );
   }
