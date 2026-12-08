@@ -19,6 +19,17 @@ type TaskService struct {
 	repo prepo.ProjectRepository
 }
 
+// withActivity runs a task write and the activity-clock touch in one
+// transaction. A failed write must not advance the project's activity.
+func (service *TaskService) withActivity(ctx context.Context, projectID uuid.UUID, fn func(prepo.ProjectRepository) error) error {
+	return service.repo.WithTx(ctx, func(tx prepo.ProjectRepository) error {
+		if err := fn(tx); err != nil {
+			return err
+		}
+		return tx.TouchProjectActivity(ctx, projectID)
+	})
+}
+
 // loadAccessibleTask fetches a task and applies the project visibility rule:
 // if the caller cannot see the task's project, the task does not exist for
 // them.
@@ -91,21 +102,29 @@ func (service *TaskService) Create(ctx context.Context, userID, projectID uuid.U
 		}
 	}
 
-	task, err := service.repo.CreateTask(
-		ctx,
-		project.ID,
-		title,
-		input.Description,
-		area,
-		tags,
-		status,
-		input.AssigneeID,
-		input.DueDate,
-	)
+	var out model.Task
+	err = service.withActivity(ctx, project.ID, func(tx prepo.ProjectRepository) error {
+		task, err := tx.CreateTask(
+			ctx,
+			project.ID,
+			title,
+			input.Description,
+			area,
+			tags,
+			status,
+			input.AssigneeID,
+			input.DueDate,
+		)
+		if err != nil {
+			return err
+		}
+		out = toModelTask(task)
+		return nil
+	})
 	if err != nil {
 		return model.Task{}, err
 	}
-	return toModelTask(task), nil
+	return out, nil
 }
 
 // Get returns one task the caller can see.
@@ -159,11 +178,19 @@ func (service *TaskService) Update(ctx context.Context, userID, taskID uuid.UUID
 		return model.Task{}, err
 	}
 
-	updated, err := service.repo.UpdateTask(ctx, task.ID, input.Title, input.Description, input.Area, input.Tags)
+	var out model.Task
+	err = service.withActivity(ctx, task.ProjectID, func(tx prepo.ProjectRepository) error {
+		updated, err := tx.UpdateTask(ctx, task.ID, input.Title, input.Description, input.Area, input.Tags)
+		if err != nil {
+			return err
+		}
+		out = toModelTask(updated)
+		return nil
+	})
 	if err != nil {
 		return model.Task{}, err
 	}
-	return toModelTask(updated), nil
+	return out, nil
 }
 
 // SetStatus moves a task along todo → in_progress → done.
@@ -177,11 +204,19 @@ func (service *TaskService) SetStatus(ctx context.Context, userID, taskID uuid.U
 		return model.Task{}, err
 	}
 
-	updated, err := service.repo.UpdateTaskStatus(ctx, task.ID, status)
+	var out model.Task
+	err = service.withActivity(ctx, task.ProjectID, func(tx prepo.ProjectRepository) error {
+		updated, err := tx.UpdateTaskStatus(ctx, task.ID, status)
+		if err != nil {
+			return err
+		}
+		out = toModelTask(updated)
+		return nil
+	})
 	if err != nil {
 		return model.Task{}, err
 	}
-	return toModelTask(updated), nil
+	return out, nil
 }
 
 // SetAssignee assigns or unassigns (nil). The assignee must participate in
@@ -202,11 +237,19 @@ func (service *TaskService) SetAssignee(ctx context.Context, userID, taskID uuid
 		}
 	}
 
-	updated, err := service.repo.SetTaskAssignee(ctx, task.ID, assigneeID)
+	var out model.Task
+	err = service.withActivity(ctx, task.ProjectID, func(tx prepo.ProjectRepository) error {
+		updated, err := tx.SetTaskAssignee(ctx, task.ID, assigneeID)
+		if err != nil {
+			return err
+		}
+		out = toModelTask(updated)
+		return nil
+	})
 	if err != nil {
 		return model.Task{}, err
 	}
-	return toModelTask(updated), nil
+	return out, nil
 }
 
 // SetDueDate sets or clears (nil) a task's due date.
@@ -216,11 +259,19 @@ func (service *TaskService) SetDueDate(ctx context.Context, userID, taskID uuid.
 		return model.Task{}, err
 	}
 
-	updated, err := service.repo.SetTaskDueDate(ctx, task.ID, dueDate)
+	var out model.Task
+	err = service.withActivity(ctx, task.ProjectID, func(tx prepo.ProjectRepository) error {
+		updated, err := tx.SetTaskDueDate(ctx, task.ID, dueDate)
+		if err != nil {
+			return err
+		}
+		out = toModelTask(updated)
+		return nil
+	})
 	if err != nil {
 		return model.Task{}, err
 	}
-	return toModelTask(updated), nil
+	return out, nil
 }
 
 // Delete removes a task entirely (no soft delete at task level — a project
@@ -230,5 +281,7 @@ func (service *TaskService) Delete(ctx context.Context, userID, taskID uuid.UUID
 	if err != nil {
 		return err
 	}
-	return service.repo.DeleteTask(ctx, task.ID)
+	return service.withActivity(ctx, task.ProjectID, func(tx prepo.ProjectRepository) error {
+		return tx.DeleteTask(ctx, task.ID)
+	})
 }

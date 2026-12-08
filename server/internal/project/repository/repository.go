@@ -64,6 +64,14 @@ type ProjectRepository interface {
 	// project. Call it in the same transaction as RemoveProjectMember.
 	UnassignTasksByMember(ctx context.Context, projectID, userID uuid.UUID) error
 
+	// TouchProjectActivity advances last_activity_at without changing updated_at.
+	TouchProjectActivity(ctx context.Context, projectID uuid.UUID) error
+
+	// Archive and restore are owner-only; archived projects leave every live list.
+	ListArchivedProjectsForOwner(ctx context.Context, ownerID uuid.UUID) ([]db.Project, error)
+	ArchiveProject(ctx context.Context, projectID, ownerID uuid.UUID) (db.Project, error)
+	RestoreProject(ctx context.Context, projectID, ownerID uuid.UUID) (db.Project, error)
+
 	// ===================================
 	// TASKS
 	// ===================================
@@ -260,6 +268,31 @@ func (repo *projectRepositoryImpl) UnassignTasksByMember(ctx context.Context, pr
 		AssigneeID: &userID,
 	})
 	return wrap(err)
+}
+
+func (repo *projectRepositoryImpl) TouchProjectActivity(ctx context.Context, projectID uuid.UUID) error {
+	return wrap(repo.queries.TouchProjectActivity(ctx, projectID))
+}
+
+func (repo *projectRepositoryImpl) ListArchivedProjectsForOwner(ctx context.Context, ownerID uuid.UUID) ([]db.Project, error) {
+	projects, err := repo.queries.ListArchivedProjectsForOwner(ctx, ownerID)
+	return projects, wrap(err)
+}
+
+func (repo *projectRepositoryImpl) ArchiveProject(ctx context.Context, projectID, ownerID uuid.UUID) (db.Project, error) {
+	project, err := repo.queries.ArchiveProject(ctx, db.ArchiveProjectParams{
+		ID:      projectID,
+		OwnerID: ownerID,
+	})
+	return project, wrap(err)
+}
+
+func (repo *projectRepositoryImpl) RestoreProject(ctx context.Context, projectID, ownerID uuid.UUID) (db.Project, error) {
+	project, err := repo.queries.RestoreProject(ctx, db.RestoreProjectParams{
+		ID:      projectID,
+		OwnerID: ownerID,
+	})
+	return project, wrap(err)
 }
 
 // ===================================

@@ -40,11 +40,45 @@ func (q *Queries) AddProjectMember(ctx context.Context, arg AddProjectMemberPara
 	return i, err
 }
 
+const archiveProject = `-- name: ArchiveProject :one
+UPDATE projects
+SET archived_at = now()
+WHERE id = $1
+  AND owner_id = $2
+  AND deleted_at IS NULL
+  AND archived_at IS NULL
+RETURNING id, owner_id, name, summary, status, metadata, deleted_at, created_at, updated_at, last_activity_at, archived_at
+`
+
+type ArchiveProjectParams struct {
+	ID      uuid.UUID `json:"id"`
+	OwnerID uuid.UUID `json:"owner_id"`
+}
+
+func (q *Queries) ArchiveProject(ctx context.Context, arg ArchiveProjectParams) (Project, error) {
+	row := q.db.QueryRow(ctx, archiveProject, arg.ID, arg.OwnerID)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.OwnerID,
+		&i.Name,
+		&i.Summary,
+		&i.Status,
+		&i.Metadata,
+		&i.DeletedAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.LastActivityAt,
+		&i.ArchivedAt,
+	)
+	return i, err
+}
+
 const createProject = `-- name: CreateProject :one
 
 INSERT INTO projects (owner_id, name, summary)
 VALUES ($1, $2, $3)
-RETURNING id, owner_id, name, summary, status, metadata, deleted_at, created_at, updated_at
+RETURNING id, owner_id, name, summary, status, metadata, deleted_at, created_at, updated_at, last_activity_at, archived_at
 `
 
 type CreateProjectParams struct {
@@ -69,6 +103,8 @@ func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (P
 		&i.DeletedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.LastActivityAt,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
@@ -133,7 +169,7 @@ func (q *Queries) DeleteTask(ctx context.Context, id uuid.UUID) error {
 }
 
 const getProjectByID = `-- name: GetProjectByID :one
-SELECT id, owner_id, name, summary, status, metadata, deleted_at, created_at, updated_at FROM projects
+SELECT id, owner_id, name, summary, status, metadata, deleted_at, created_at, updated_at, last_activity_at, archived_at FROM projects
 WHERE id = $1
 `
 
@@ -150,6 +186,8 @@ func (q *Queries) GetProjectByID(ctx context.Context, id uuid.UUID) (Project, er
 		&i.DeletedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.LastActivityAt,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
@@ -242,6 +280,48 @@ func (q *Queries) GetUserWithProfile(ctx context.Context, id uuid.UUID) (GetUser
 	return i, err
 }
 
+const listArchivedProjectsForOwner = `-- name: ListArchivedProjectsForOwner :many
+SELECT p.id, p.owner_id, p.name, p.summary, p.status, p.metadata, p.deleted_at, p.created_at, p.updated_at, p.last_activity_at, p.archived_at
+FROM projects p
+WHERE p.owner_id = $1
+  AND p.deleted_at IS NULL
+  AND p.archived_at IS NOT NULL
+ORDER BY p.archived_at DESC
+`
+
+// Owner-only. Archived projects are hidden from every live list.
+func (q *Queries) ListArchivedProjectsForOwner(ctx context.Context, ownerID uuid.UUID) ([]Project, error) {
+	rows, err := q.db.Query(ctx, listArchivedProjectsForOwner, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Project{}
+	for rows.Next() {
+		var i Project
+		if err := rows.Scan(
+			&i.ID,
+			&i.OwnerID,
+			&i.Name,
+			&i.Summary,
+			&i.Status,
+			&i.Metadata,
+			&i.DeletedAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.LastActivityAt,
+			&i.ArchivedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listProjectMembers = `-- name: ListProjectMembers :many
 SELECT
   pm.id,
@@ -308,10 +388,11 @@ func (q *Queries) ListProjectMembers(ctx context.Context, projectID uuid.UUID) (
 }
 
 const listProjectsForUser = `-- name: ListProjectsForUser :many
-SELECT DISTINCT p.id, p.owner_id, p.name, p.summary, p.status, p.metadata, p.deleted_at, p.created_at, p.updated_at
+SELECT DISTINCT p.id, p.owner_id, p.name, p.summary, p.status, p.metadata, p.deleted_at, p.created_at, p.updated_at, p.last_activity_at, p.archived_at
 FROM projects p
 LEFT JOIN project_members m ON m.project_id = p.id AND m.user_id = $1
 WHERE p.deleted_at IS NULL
+  AND p.archived_at IS NULL
   AND (p.owner_id = $1 OR m.user_id IS NOT NULL)
 `
 
@@ -336,6 +417,8 @@ func (q *Queries) ListProjectsForUser(ctx context.Context, userID uuid.UUID) ([]
 			&i.DeletedAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.LastActivityAt,
+			&i.ArchivedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -353,6 +436,7 @@ FROM tasks t
 JOIN projects p ON p.id = t.project_id
 WHERE t.assignee_id = $1
   AND p.deleted_at IS NULL
+  AND p.archived_at IS NULL
   AND (
     p.owner_id = $1
     OR EXISTS (
@@ -451,6 +535,40 @@ func (q *Queries) RemoveProjectMember(ctx context.Context, arg RemoveProjectMemb
 	return err
 }
 
+const restoreProject = `-- name: RestoreProject :one
+UPDATE projects
+SET archived_at = NULL
+WHERE id = $1
+  AND owner_id = $2
+  AND deleted_at IS NULL
+  AND archived_at IS NOT NULL
+RETURNING id, owner_id, name, summary, status, metadata, deleted_at, created_at, updated_at, last_activity_at, archived_at
+`
+
+type RestoreProjectParams struct {
+	ID      uuid.UUID `json:"id"`
+	OwnerID uuid.UUID `json:"owner_id"`
+}
+
+func (q *Queries) RestoreProject(ctx context.Context, arg RestoreProjectParams) (Project, error) {
+	row := q.db.QueryRow(ctx, restoreProject, arg.ID, arg.OwnerID)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.OwnerID,
+		&i.Name,
+		&i.Summary,
+		&i.Status,
+		&i.Metadata,
+		&i.DeletedAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.LastActivityAt,
+		&i.ArchivedAt,
+	)
+	return i, err
+}
+
 const setTaskAssignee = `-- name: SetTaskAssignee :one
 UPDATE tasks
 SET assignee_id = $1
@@ -526,6 +644,21 @@ func (q *Queries) SoftDeleteProject(ctx context.Context, id uuid.UUID) error {
 	return err
 }
 
+const touchProjectActivity = `-- name: TouchProjectActivity :exec
+UPDATE projects
+SET last_activity_at = now()
+WHERE id = $1
+  AND deleted_at IS NULL
+  AND archived_at IS NULL
+`
+
+// Only last_activity_at changes; the column-aware trigger keeps updated_at
+// meaning "the project row itself was edited".
+func (q *Queries) TouchProjectActivity(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, touchProjectActivity, id)
+	return err
+}
+
 const unassignTasksByMember = `-- name: UnassignTasksByMember :exec
 UPDATE tasks
 SET assignee_id = NULL
@@ -554,7 +687,7 @@ UPDATE projects SET
   metadata = COALESCE($4, metadata)
 WHERE id = $5
   AND deleted_at IS NULL
-RETURNING id, owner_id, name, summary, status, metadata, deleted_at, created_at, updated_at
+RETURNING id, owner_id, name, summary, status, metadata, deleted_at, created_at, updated_at, last_activity_at, archived_at
 `
 
 type UpdateProjectParams struct {
@@ -586,6 +719,8 @@ func (q *Queries) UpdateProject(ctx context.Context, arg UpdateProjectParams) (P
 		&i.DeletedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.LastActivityAt,
+		&i.ArchivedAt,
 	)
 	return i, err
 }

@@ -169,6 +169,61 @@ func (h *ProjectHandler) DeleteProject(c echo.Context) error {
 	return c.NoContent(http.StatusNoContent)
 }
 
+// ListArchivedProjects godoc
+// @Summary      List archived projects (owner-only)
+// @Tags         projects
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200 {object} ProjectListEnvelope
+// @Router       /v1/projects/archived [get]
+func (h *ProjectHandler) ListArchivedProjects(c echo.Context) error {
+	projects, err := h.svc.Project.ListArchivedProjects(c.Request().Context(), middleware.GetUserID(c))
+	if err != nil {
+		return phttperr.Fail(c, err)
+	}
+	return c.JSON(http.StatusOK, ProjectListEnvelope{Data: projectListResponse(projects)})
+}
+
+// ArchiveProject godoc
+// @Summary      Archive a project (owner-only)
+// @Tags         projects
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200 {object} ProjectEnvelope
+// @Failure      404 {object} apiresponse.ErrorEnvelope "project_not_found"
+// @Router       /v1/projects/{id}/archive [post]
+func (h *ProjectHandler) ArchiveProject(c echo.Context) error {
+	id, err := pathID(c, "id")
+	if err != nil {
+		return err
+	}
+	project, err := h.svc.Project.ArchiveProject(c.Request().Context(), middleware.GetUserID(c), id)
+	if err != nil {
+		return phttperr.Fail(c, err)
+	}
+	return c.JSON(http.StatusOK, ProjectEnvelope{Data: toProjectResponse(project)})
+}
+
+// RestoreProject godoc
+// @Summary      Restore an archived project (owner-only)
+// @Tags         projects
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200 {object} ProjectEnvelope
+// @Failure      404 {object} apiresponse.ErrorEnvelope "project_not_found"
+// @Router       /v1/projects/{id}/restore [post]
+func (h *ProjectHandler) RestoreProject(c echo.Context) error {
+	id, err := pathID(c, "id")
+	if err != nil {
+		return err
+	}
+	project, err := h.svc.Project.RestoreProject(c.Request().Context(), middleware.GetUserID(c), id)
+	if err != nil {
+		return phttperr.Fail(c, err)
+	}
+	return c.JSON(http.StatusOK, ProjectEnvelope{Data: toProjectResponse(project)})
+}
+
 // ===================================
 // PROJECT MEMBERS
 // ===================================

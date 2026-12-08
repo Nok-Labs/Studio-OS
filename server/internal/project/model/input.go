@@ -9,7 +9,7 @@ import (
 
 // CreateProjectInput carries what a caller may set at creation. The owner and
 // the lifecycle fields are not caller choices: the caller becomes the owner,
-// status starts at draft.
+// status starts at active.
 type CreateProjectInput struct {
 	Name    string
 	Summary *string

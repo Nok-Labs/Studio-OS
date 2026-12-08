@@ -65,7 +65,7 @@ func loadVisibleProject(ctx context.Context, repo prepo.ProjectRepository, calle
 		}
 		return db.Project{}, err
 	}
-	if project.DeletedAt != nil {
+	if project.DeletedAt != nil || (project.ArchivedAt != nil && project.OwnerID != callerID) {
 		return db.Project{}, perr.ErrProjectNotFound
 	}
 	if project.OwnerID == callerID {

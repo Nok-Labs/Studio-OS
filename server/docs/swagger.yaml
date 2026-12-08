@@ -103,11 +103,15 @@ definitions:
     type: object
   handler.ProjectResponse:
     properties:
+      archived_at:
+        type: string
       created_at:
         type: string
       deleted_at:
         type: string
       id:
+        type: string
+      last_activity_at:
         type: string
       metadata:
         type: object
@@ -640,6 +644,24 @@ paths:
       summary: Update a project (owner-only)
       tags:
       - projects
+  /v1/projects/{id}/archive:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.ProjectEnvelope'
+        "404":
+          description: project_not_found
+          schema:
+            $ref: '#/definitions/apiresponse.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Archive a project (owner-only)
+      tags:
+      - projects
   /v1/projects/{id}/members:
     get:
       produces:
@@ -691,6 +713,24 @@ paths:
       summary: Remove a member (owner-only)
       tags:
       - projects
+  /v1/projects/{id}/restore:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.ProjectEnvelope'
+        "404":
+          description: project_not_found
+          schema:
+            $ref: '#/definitions/apiresponse.ErrorEnvelope'
+      security:
+      - BearerAuth: []
+      summary: Restore an archived project (owner-only)
+      tags:
+      - projects
   /v1/projects/{id}/tasks:
     get:
       produces:
@@ -718,6 +758,20 @@ paths:
       summary: Create a task in a project
       tags:
       - tasks
+  /v1/projects/archived:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.ProjectListEnvelope'
+      security:
+      - BearerAuth: []
+      summary: List archived projects (owner-only)
+      tags:
+      - projects
   /v1/tasks/{taskId}:
     delete:
       produces:

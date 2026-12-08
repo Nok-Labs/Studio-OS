@@ -80,6 +80,43 @@ func (service *ProjectService) UpdateProject(ctx context.Context, userID, projec
 	return toModelProject(updated), nil
 }
 
+// ListArchivedProjects returns the owner's archived, non-deleted projects.
+func (service *ProjectService) ListArchivedProjects(ctx context.Context, userID uuid.UUID) ([]model.Project, error) {
+	projects, err := service.repo.ListArchivedProjectsForOwner(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]model.Project, 0, len(projects))
+	for _, project := range projects {
+		out = append(out, toModelProject(project))
+	}
+	return out, nil
+}
+
+// ArchiveProject hides a project from all live lists. Owner-only.
+func (service *ProjectService) ArchiveProject(ctx context.Context, userID, projectID uuid.UUID) (model.Project, error) {
+	if _, err := loadOwnedProject(ctx, service.repo, userID, projectID); err != nil {
+		return model.Project{}, err
+	}
+	project, err := service.repo.ArchiveProject(ctx, projectID, userID)
+	if err != nil {
+		return model.Project{}, err
+	}
+	return toModelProject(project), nil
+}
+
+// RestoreProject returns an archived project to the live lists. Owner-only.
+func (service *ProjectService) RestoreProject(ctx context.Context, userID, projectID uuid.UUID) (model.Project, error) {
+	if _, err := loadOwnedProject(ctx, service.repo, userID, projectID); err != nil {
+		return model.Project{}, err
+	}
+	project, err := service.repo.RestoreProject(ctx, projectID, userID)
+	if err != nil {
+		return model.Project{}, err
+	}
+	return toModelProject(project), nil
+}
+
 // DeleteProject soft-deletes a project. Owner-only. Tasks and members are
 // hidden (not destroyed) — restoring is a single UPDATE away.
 func (service *ProjectService) DeleteProject(ctx context.Context, userID, projectID uuid.UUID) error {

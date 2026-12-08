@@ -18,15 +18,17 @@ func toModelProject(project db.Project) model.Project {
 	}
 
 	return model.Project{
-		ID:        project.ID,
-		OwnerID:   project.OwnerID,
-		Name:      project.Name,
-		Summary:   project.Summary,
-		Status:    project.Status,
-		Metadata:  metadata,
-		DeletedAt: project.DeletedAt,
-		CreatedAt: project.CreatedAt,
-		UpdatedAt: project.UpdatedAt,
+		ID:             project.ID,
+		OwnerID:        project.OwnerID,
+		Name:           project.Name,
+		Summary:        project.Summary,
+		Status:         project.Status,
+		Metadata:       metadata,
+		DeletedAt:      project.DeletedAt,
+		LastActivityAt: project.LastActivityAt,
+		ArchivedAt:     project.ArchivedAt,
+		CreatedAt:      project.CreatedAt,
+		UpdatedAt:      project.UpdatedAt,
 	}
 }
 

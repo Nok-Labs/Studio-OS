@@ -18,6 +18,7 @@ SELECT DISTINCT p.*
 FROM projects p
 LEFT JOIN project_members m ON m.project_id = p.id AND m.user_id = $1
 WHERE p.deleted_at IS NULL
+  AND p.archived_at IS NULL
   AND (p.owner_id = $1 OR m.user_id IS NOT NULL);
 
 -- name: UpdateProject :one
@@ -31,6 +32,42 @@ UPDATE projects SET
 WHERE id = sqlc.arg('id')
   AND deleted_at IS NULL
 RETURNING *;
+
+-- name: ListArchivedProjectsForOwner :many
+-- Owner-only. Archived projects are hidden from every live list.
+SELECT p.*
+FROM projects p
+WHERE p.owner_id = $1
+  AND p.deleted_at IS NULL
+  AND p.archived_at IS NOT NULL
+ORDER BY p.archived_at DESC;
+
+-- name: ArchiveProject :one
+UPDATE projects
+SET archived_at = now()
+WHERE id = $1
+  AND owner_id = $2
+  AND deleted_at IS NULL
+  AND archived_at IS NULL
+RETURNING *;
+
+-- name: RestoreProject :one
+UPDATE projects
+SET archived_at = NULL
+WHERE id = $1
+  AND owner_id = $2
+  AND deleted_at IS NULL
+  AND archived_at IS NOT NULL
+RETURNING *;
+
+-- name: TouchProjectActivity :exec
+-- Only last_activity_at changes; the column-aware trigger keeps updated_at
+-- meaning "the project row itself was edited".
+UPDATE projects
+SET last_activity_at = now()
+WHERE id = $1
+  AND deleted_at IS NULL
+  AND archived_at IS NULL;
 
 -- name: SoftDeleteProject :exec
 UPDATE projects
@@ -127,6 +164,7 @@ FROM tasks t
 JOIN projects p ON p.id = t.project_id
 WHERE t.assignee_id = $1
   AND p.deleted_at IS NULL
+  AND p.archived_at IS NULL
   AND (
     p.owner_id = $1
     OR EXISTS (

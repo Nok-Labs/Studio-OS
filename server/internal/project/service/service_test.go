@@ -60,16 +60,17 @@ type mockProjectRepo struct {
 	removeProjectMemberFn   func(ctx context.Context, projectID, userID uuid.UUID) error
 	unassignTasksByMemberFn func(ctx context.Context, projectID, userID uuid.UUID) error
 
-	createTaskFn          func(ctx context.Context, projectID uuid.UUID, title string, description *string, area string, tags []string, status string, assigneeID *uuid.UUID, dueDate *time.Time) (db.Task, error)
-	getTaskByIDFn         func(ctx context.Context, id uuid.UUID) (db.Task, error)
-	listTasksByProjectFn  func(ctx context.Context, projectID uuid.UUID) ([]db.Task, error)
-	listTasksByAssigneeFn func(ctx context.Context, userID uuid.UUID) ([]db.Task, error)
-	updateTaskFn          func(ctx context.Context, id uuid.UUID, title, description, area *string, tags []string) (db.Task, error)
-	updateTaskStatusFn    func(ctx context.Context, id uuid.UUID, status string) (db.Task, error)
-	setTaskAssigneeFn     func(ctx context.Context, id uuid.UUID, assigneeID *uuid.UUID) (db.Task, error)
-	setTaskDueDateFn      func(ctx context.Context, id uuid.UUID, dueDate *time.Time) (db.Task, error)
-	deleteTaskFn          func(ctx context.Context, id uuid.UUID) error
-	withTxFn              func(ctx context.Context, fn func(prepo.ProjectRepository) error) error
+	createTaskFn           func(ctx context.Context, projectID uuid.UUID, title string, description *string, area string, tags []string, status string, assigneeID *uuid.UUID, dueDate *time.Time) (db.Task, error)
+	getTaskByIDFn          func(ctx context.Context, id uuid.UUID) (db.Task, error)
+	listTasksByProjectFn   func(ctx context.Context, projectID uuid.UUID) ([]db.Task, error)
+	listTasksByAssigneeFn  func(ctx context.Context, userID uuid.UUID) ([]db.Task, error)
+	updateTaskFn           func(ctx context.Context, id uuid.UUID, title, description, area *string, tags []string) (db.Task, error)
+	updateTaskStatusFn     func(ctx context.Context, id uuid.UUID, status string) (db.Task, error)
+	setTaskAssigneeFn      func(ctx context.Context, id uuid.UUID, assigneeID *uuid.UUID) (db.Task, error)
+	setTaskDueDateFn       func(ctx context.Context, id uuid.UUID, dueDate *time.Time) (db.Task, error)
+	deleteTaskFn           func(ctx context.Context, id uuid.UUID) error
+	withTxFn               func(ctx context.Context, fn func(prepo.ProjectRepository) error) error
+	touchProjectActivityFn func(ctx context.Context, projectID uuid.UUID) error
 }
 
 func (mock *mockProjectRepo) notSet(method string) {
@@ -162,6 +163,29 @@ func (mock *mockProjectRepo) UnassignTasksByMember(ctx context.Context, projectI
 	}
 	mock.notSet("UnassignTasksByMember")
 	return nil
+}
+
+func (mock *mockProjectRepo) TouchProjectActivity(ctx context.Context, projectID uuid.UUID) error {
+	if mock.touchProjectActivityFn != nil {
+		return mock.touchProjectActivityFn(ctx, projectID)
+	}
+	mock.notSet("TouchProjectActivity")
+	return nil
+}
+
+func (mock *mockProjectRepo) ListArchivedProjectsForOwner(ctx context.Context, ownerID uuid.UUID) ([]db.Project, error) {
+	mock.notSet("ListArchivedProjectsForOwner")
+	return nil, nil
+}
+
+func (mock *mockProjectRepo) ArchiveProject(ctx context.Context, projectID, ownerID uuid.UUID) (db.Project, error) {
+	mock.notSet("ArchiveProject")
+	return db.Project{}, nil
+}
+
+func (mock *mockProjectRepo) RestoreProject(ctx context.Context, projectID, ownerID uuid.UUID) (db.Project, error) {
+	mock.notSet("RestoreProject")
+	return db.Project{}, nil
 }
 
 func (mock *mockProjectRepo) CreateTask(ctx context.Context, projectID uuid.UUID, title string, description *string, area string, tags []string, status string, assigneeID *uuid.UUID, dueDate *time.Time) (db.Task, error) {
@@ -288,6 +312,9 @@ func liveProjectRepo() *mockProjectRepo {
 	}
 	repo.withTxFn = func(ctx context.Context, fn func(prepo.ProjectRepository) error) error {
 		return fn(repo)
+	}
+	repo.touchProjectActivityFn = func(ctx context.Context, projectID uuid.UUID) error {
+		return nil
 	}
 	return repo
 }
@@ -500,6 +527,40 @@ func TestRemoveMemberMissing(t *testing.T) {
 	}
 	if err := svc.Members.Remove(ctx, fixtureMemberID, fixtureProject.ID, fixtureMemberID); !errors.Is(err, projecterr.ErrNotProjectOwner) {
 		t.Fatalf("member Remove() = %v, want ErrNotProjectOwner", err)
+	}
+}
+
+func TestActivityClock(t *testing.T) {
+	ctx := context.Background()
+	var touched []uuid.UUID
+
+	repo := liveProjectRepo()
+	repo.touchProjectActivityFn = func(ctx context.Context, projectID uuid.UUID) error {
+		touched = append(touched, projectID)
+		return nil
+	}
+	repo.createTaskFn = func(ctx context.Context, projectID uuid.UUID, title string, description *string, area string, tags []string, status string, assigneeID *uuid.UUID, dueDate *time.Time) (db.Task, error) {
+		return db.Task{ID: uuid.New(), ProjectID: projectID, Title: title}, nil
+	}
+	repo.updateProjectFn = func(ctx context.Context, id uuid.UUID, name, summary, status *string, metadata []byte) (db.Project, error) {
+		return fixtureProject, nil
+	}
+	svc := newXServices(repo, &mockUserLookup{})
+
+	if _, err := svc.Tasks.Create(ctx, fixtureOwnerID, fixtureProject.ID, modelCreateTask("Fix auth refresh")); err != nil {
+		t.Fatalf("Tasks.Create() = %v, want nil", err)
+	}
+	if len(touched) != 1 || touched[0] != fixtureProject.ID {
+		t.Fatalf("task mutation touched %v, want [%s]", touched, fixtureProject.ID)
+	}
+
+	touched = nil
+	name := "Renamed project"
+	if _, err := svc.Project.UpdateProject(ctx, fixtureOwnerID, fixtureProject.ID, model.UpdateProjectInput{Name: &name}); err != nil {
+		t.Fatalf("Project.UpdateProject() = %v, want nil", err)
+	}
+	if len(touched) != 0 {
+		t.Errorf("plain project edit touched activity clock: %v", touched)
 	}
 }
 

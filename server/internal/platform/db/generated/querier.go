@@ -16,6 +16,7 @@ type Querier interface {
 	// PROJECT MEMBERS
 	// ===================================
 	AddProjectMember(ctx context.Context, arg AddProjectMemberParams) (ProjectMember, error)
+	ArchiveProject(ctx context.Context, arg ArchiveProjectParams) (Project, error)
 	CheckUsernameExists(ctx context.Context, username pgtype.Text) (bool, error)
 	CreateOAuthConnection(ctx context.Context, arg CreateOAuthConnectionParams) (OauthConnection, error)
 	// ===================================
@@ -66,6 +67,8 @@ type Querier interface {
 	GetValidOTP(ctx context.Context, arg GetValidOTPParams) (OtpCode, error)
 	GetValidOTPForUpdate(ctx context.Context, arg GetValidOTPForUpdateParams) (OtpCode, error)
 	IncrementOTPAttempts(ctx context.Context, id uuid.UUID) (int32, error)
+	// Owner-only. Archived projects are hidden from every live list.
+	ListArchivedProjectsForOwner(ctx context.Context, ownerID uuid.UUID) ([]Project, error)
 	// Membership rows with the person behind them. The owner has no membership
 	// row; the service prepends them so the client sees one team list.
 	ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]ListProjectMembersRow, error)
@@ -81,6 +84,7 @@ type Querier interface {
 	MarkEmailVerified(ctx context.Context, id uuid.UUID) error
 	MarkOTPUsed(ctx context.Context, id uuid.UUID) error
 	RemoveProjectMember(ctx context.Context, arg RemoveProjectMemberParams) error
+	RestoreProject(ctx context.Context, arg RestoreProjectParams) (Project, error)
 	RevokeAllUserRefreshTokens(ctx context.Context, userID uuid.UUID) error
 	RevokeRefreshToken(ctx context.Context, id uuid.UUID) error
 	// Pass NULL to unassign.
@@ -88,6 +92,9 @@ type Querier interface {
 	// Pass NULL to clear.
 	SetTaskDueDate(ctx context.Context, arg SetTaskDueDateParams) (Task, error)
 	SoftDeleteProject(ctx context.Context, id uuid.UUID) error
+	// Only last_activity_at changes; the column-aware trigger keeps updated_at
+	// meaning "the project row itself was edited".
+	TouchProjectActivity(ctx context.Context, id uuid.UUID) error
 	// Called in the same transaction as RemoveProjectMember. A bare member removal
 	// leaves tasks pointing at a user who can no longer open the project, which
 	// makes /v1/tasks/me show tiles that 404 on tap.

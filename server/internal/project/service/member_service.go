@@ -42,19 +42,29 @@ func (service *MemberService) Add(ctx context.Context, userID, projectID uuid.UU
 		return model.ProjectMember{}, err
 	}
 
-	member, err := service.repo.AddProjectMember(ctx, project.ID, user.ID)
-	if err != nil {
-		if errors.Is(err, prepo.ErrAlreadyExists) {
-			return model.ProjectMember{}, projecterr.ErrAlreadyMember
+	var out model.ProjectMember
+	err = service.repo.WithTx(ctx, func(tx prepo.ProjectRepository) error {
+		member, err := tx.AddProjectMember(ctx, project.ID, user.ID)
+		if err != nil {
+			if errors.Is(err, prepo.ErrAlreadyExists) {
+				return projecterr.ErrAlreadyMember
+			}
+			return err
 		}
-		return model.ProjectMember{}, err
-	}
-
-	identity, err := service.repo.GetUserWithProfile(ctx, user.ID)
+		identity, err := tx.GetUserWithProfile(ctx, user.ID)
+		if err != nil {
+			return err
+		}
+		if err := tx.TouchProjectActivity(ctx, project.ID); err != nil {
+			return err
+		}
+		out = toModelMemberWithUser(member, identity)
+		return nil
+	})
 	if err != nil {
 		return model.ProjectMember{}, err
 	}
-	return toModelMemberWithUser(member, identity), nil
+	return out, nil
 }
 
 // Remove revokes a membership grant. Revoking a grant that isn't there is
@@ -77,7 +87,10 @@ func (service *MemberService) Remove(ctx context.Context, userID, projectID, tar
 		if err := tx.UnassignTasksByMember(ctx, project.ID, targetUserID); err != nil {
 			return err
 		}
-		return tx.RemoveProjectMember(ctx, project.ID, targetUserID)
+		if err := tx.RemoveProjectMember(ctx, project.ID, targetUserID); err != nil {
+			return err
+		}
+		return tx.TouchProjectActivity(ctx, project.ID)
 	})
 }
 

@@ -484,6 +484,30 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/projects/archived": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "summary": "List archived projects (owner-only)",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ProjectListEnvelope"
+                        }
+                    }
+                }
+            }
+        },
         "/v1/projects/{id}": {
             "get": {
                 "security": [
@@ -561,6 +585,36 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "project_owner_required",
+                        "schema": {
+                            "$ref": "#/definitions/apiresponse.ErrorEnvelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/projects/{id}/archive": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Archive a project (owner-only)",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ProjectEnvelope"
+                        }
+                    },
+                    "404": {
+                        "description": "project_not_found",
                         "schema": {
                             "$ref": "#/definitions/apiresponse.ErrorEnvelope"
                         }
@@ -646,6 +700,36 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "member_not_found",
+                        "schema": {
+                            "$ref": "#/definitions/apiresponse.ErrorEnvelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/projects/{id}/restore": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Restore an archived project (owner-only)",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ProjectEnvelope"
+                        }
+                    },
+                    "404": {
+                        "description": "project_not_found",
                         "schema": {
                             "$ref": "#/definitions/apiresponse.ErrorEnvelope"
                         }
@@ -1185,6 +1269,9 @@ const docTemplate = `{
         "handler.ProjectResponse": {
             "type": "object",
             "properties": {
+                "archived_at": {
+                    "type": "string"
+                },
                 "created_at": {
                     "type": "string"
                 },
@@ -1192,6 +1279,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "id": {
+                    "type": "string"
+                },
+                "last_activity_at": {
                     "type": "string"
                 },
                 "metadata": {
