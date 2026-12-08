@@ -67,7 +67,6 @@ class ProjectsFilterBar extends StatelessWidget {
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       hoverColor: Colors.transparent,
-      focusColor: Colors.transparent,
       mouseCursor: SystemMouseCursors.click,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

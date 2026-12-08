@@ -266,43 +266,47 @@ class ProjectShell extends HookConsumerWidget {
       ),
       child: Tooltip(
         message: label,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: radius,
-          hoverColor: colors.muted,
-          mouseCursor: SystemMouseCursors.click,
-          child: Container(
-            height: 40,
-            padding: EdgeInsets.symmetric(
-              horizontal: expanded ? UIConstants.md : 0,
-            ),
-            decoration: BoxDecoration(
-              color: selected ? colors.muted : Colors.transparent,
-              borderRadius: radius,
-            ),
-            child: Row(
-              mainAxisAlignment: expanded
-                  ? MainAxisAlignment.start
-                  : MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 18, color: foreground),
-                if (expanded) ...[
-                  const SizedBox(width: UIConstants.sm),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: foreground,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            hoverColor: colors.muted,
+            mouseCursor: SystemMouseCursors.click,
+            child: Container(
+              height: 40,
+              padding: EdgeInsets.symmetric(
+                horizontal: expanded ? UIConstants.md : 0,
+              ),
+              decoration: BoxDecoration(
+                color: selected ? colors.muted : Colors.transparent,
+                borderRadius: radius,
+              ),
+              child: Row(
+                mainAxisAlignment: expanded
+                    ? MainAxisAlignment.start
+                    : MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 18, color: foreground),
+                  if (expanded) ...[
+                    const SizedBox(width: UIConstants.sm),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: foreground,
+                          fontWeight: selected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -327,7 +331,6 @@ class ProjectShell extends HookConsumerWidget {
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       hoverColor: colors.muted,
-      focusColor: Colors.transparent,
       mouseCursor: SystemMouseCursors.click,
       child: Container(
         height: expanded ? 56 : 44,
