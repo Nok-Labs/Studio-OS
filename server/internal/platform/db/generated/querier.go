@@ -72,7 +72,10 @@ type Querier interface {
 	// Projects the user can touch: owned by them or shared with them as a member.
 	// The LEFT JOIN keeps owner-only projects that have no member rows yet.
 	ListProjectsForUser(ctx context.Context, userID uuid.UUID) ([]Project, error)
-	// The login-time "my tasks" board: assigned to me, in projects still alive.
+	// The login-time "my tasks" board: assigned to me, in projects still alive,
+	// and only while I still participate. A removed member keeps their assignee_id
+	// until the removal transaction clears it; this guard also hides rows that were
+	// already stale before that cleanup existed.
 	ListTasksByAssignee(ctx context.Context, assigneeID *uuid.UUID) ([]Task, error)
 	ListTasksByProject(ctx context.Context, projectID uuid.UUID) ([]Task, error)
 	MarkEmailVerified(ctx context.Context, id uuid.UUID) error
@@ -85,6 +88,10 @@ type Querier interface {
 	// Pass NULL to clear.
 	SetTaskDueDate(ctx context.Context, arg SetTaskDueDateParams) (Task, error)
 	SoftDeleteProject(ctx context.Context, id uuid.UUID) error
+	// Called in the same transaction as RemoveProjectMember. A bare member removal
+	// leaves tasks pointing at a user who can no longer open the project, which
+	// makes /v1/tasks/me show tiles that 404 on tap.
+	UnassignTasksByMember(ctx context.Context, arg UnassignTasksByMemberParams) error
 	UpdateProfile(ctx context.Context, arg UpdateProfileParams) (Profile, error)
 	// Partial update: NULLs for a field leave it unchanged. Passing an empty JSON
 	// object to metadata clears it; sqlc.narg cannot express an explicit NULL.

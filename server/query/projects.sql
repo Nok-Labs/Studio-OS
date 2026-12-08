@@ -91,6 +91,15 @@ DELETE FROM project_members
 WHERE project_id = $1
   AND user_id = $2;
 
+-- name: UnassignTasksByMember :exec
+-- Called in the same transaction as RemoveProjectMember. A bare member removal
+-- leaves tasks pointing at a user who can no longer open the project, which
+-- makes /v1/tasks/me show tiles that 404 on tap.
+UPDATE tasks
+SET assignee_id = NULL
+WHERE project_id = $1
+  AND assignee_id = $2;
+
 -- ===================================
 -- TASKS
 -- ===================================
@@ -109,12 +118,22 @@ SELECT * FROM tasks
 WHERE project_id = $1;
 
 -- name: ListTasksByAssignee :many
--- The login-time "my tasks" board: assigned to me, in projects still alive.
+-- The login-time "my tasks" board: assigned to me, in projects still alive,
+-- and only while I still participate. A removed member keeps their assignee_id
+-- until the removal transaction clears it; this guard also hides rows that were
+-- already stale before that cleanup existed.
 SELECT t.*
 FROM tasks t
 JOIN projects p ON p.id = t.project_id
 WHERE t.assignee_id = $1
-  AND p.deleted_at IS NULL;
+  AND p.deleted_at IS NULL
+  AND (
+    p.owner_id = $1
+    OR EXISTS (
+      SELECT 1 FROM project_members pm
+      WHERE pm.project_id = p.id AND pm.user_id = $1
+    )
+  );
 
 -- name: UpdateTask :one
 -- Partial update: NULLs for a field leave it unchanged.

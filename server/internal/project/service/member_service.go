@@ -58,20 +58,27 @@ func (service *MemberService) Add(ctx context.Context, userID, projectID uuid.UU
 }
 
 // Remove revokes a membership grant. Revoking a grant that isn't there is
-// ErrMemberNotFound, not silence, since the caller is naming a person.
+// ErrMemberNotFound, not silence, since the caller is naming a person. The
+// removal and the unassignment of that user's tasks are one transaction, so a
+// former member can never keep a task they can no longer open.
 func (service *MemberService) Remove(ctx context.Context, userID, projectID, targetUserID uuid.UUID) error {
 	project, err := loadOwnedProject(ctx, service.repo, userID, projectID)
 	if err != nil {
 		return err
 	}
 
-	if _, err := service.repo.GetProjectMember(ctx, project.ID, targetUserID); err != nil {
-		if errors.Is(err, prepo.ErrNotFound) {
-			return projecterr.ErrMemberNotFound
+	return service.repo.WithTx(ctx, func(tx prepo.ProjectRepository) error {
+		if _, err := tx.GetProjectMember(ctx, project.ID, targetUserID); err != nil {
+			if errors.Is(err, prepo.ErrNotFound) {
+				return projecterr.ErrMemberNotFound
+			}
+			return err
 		}
-		return err
-	}
-	return service.repo.RemoveProjectMember(ctx, project.ID, targetUserID)
+		if err := tx.UnassignTasksByMember(ctx, project.ID, targetUserID); err != nil {
+			return err
+		}
+		return tx.RemoveProjectMember(ctx, project.ID, targetUserID)
+	})
 }
 
 // List returns the project's members. Any participant may list.

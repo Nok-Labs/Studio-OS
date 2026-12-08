@@ -353,9 +353,19 @@ FROM tasks t
 JOIN projects p ON p.id = t.project_id
 WHERE t.assignee_id = $1
   AND p.deleted_at IS NULL
+  AND (
+    p.owner_id = $1
+    OR EXISTS (
+      SELECT 1 FROM project_members pm
+      WHERE pm.project_id = p.id AND pm.user_id = $1
+    )
+  )
 `
 
-// The login-time "my tasks" board: assigned to me, in projects still alive.
+// The login-time "my tasks" board: assigned to me, in projects still alive,
+// and only while I still participate. A removed member keeps their assignee_id
+// until the removal transaction clears it; this guard also hides rows that were
+// already stale before that cleanup existed.
 func (q *Queries) ListTasksByAssignee(ctx context.Context, assigneeID *uuid.UUID) ([]Task, error) {
 	rows, err := q.db.Query(ctx, listTasksByAssignee, assigneeID)
 	if err != nil {
@@ -513,6 +523,26 @@ WHERE id = $1
 
 func (q *Queries) SoftDeleteProject(ctx context.Context, id uuid.UUID) error {
 	_, err := q.db.Exec(ctx, softDeleteProject, id)
+	return err
+}
+
+const unassignTasksByMember = `-- name: UnassignTasksByMember :exec
+UPDATE tasks
+SET assignee_id = NULL
+WHERE project_id = $1
+  AND assignee_id = $2
+`
+
+type UnassignTasksByMemberParams struct {
+	ProjectID  uuid.UUID  `json:"project_id"`
+	AssigneeID *uuid.UUID `json:"assignee_id"`
+}
+
+// Called in the same transaction as RemoveProjectMember. A bare member removal
+// leaves tasks pointing at a user who can no longer open the project, which
+// makes /v1/tasks/me show tiles that 404 on tap.
+func (q *Queries) UnassignTasksByMember(ctx context.Context, arg UnassignTasksByMemberParams) error {
+	_, err := q.db.Exec(ctx, unassignTasksByMember, arg.ProjectID, arg.AssigneeID)
 	return err
 }
 

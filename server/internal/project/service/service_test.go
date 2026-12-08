@@ -53,11 +53,12 @@ type mockProjectRepo struct {
 	updateProjectFn       func(ctx context.Context, id uuid.UUID, name, summary, status *string, metadata []byte) (db.Project, error)
 	softDeleteProjectFn   func(ctx context.Context, id uuid.UUID) error
 
-	addProjectMemberFn    func(ctx context.Context, projectID, userID uuid.UUID) (db.ProjectMember, error)
-	getProjectMemberFn    func(ctx context.Context, projectID, userID uuid.UUID) (db.ProjectMember, error)
-	listProjectMembersFn  func(ctx context.Context, projectID uuid.UUID) ([]db.ListProjectMembersRow, error)
-	getUserWithProfileFn  func(ctx context.Context, userID uuid.UUID) (db.GetUserWithProfileRow, error)
-	removeProjectMemberFn func(ctx context.Context, projectID, userID uuid.UUID) error
+	addProjectMemberFn      func(ctx context.Context, projectID, userID uuid.UUID) (db.ProjectMember, error)
+	getProjectMemberFn      func(ctx context.Context, projectID, userID uuid.UUID) (db.ProjectMember, error)
+	listProjectMembersFn    func(ctx context.Context, projectID uuid.UUID) ([]db.ListProjectMembersRow, error)
+	getUserWithProfileFn    func(ctx context.Context, userID uuid.UUID) (db.GetUserWithProfileRow, error)
+	removeProjectMemberFn   func(ctx context.Context, projectID, userID uuid.UUID) error
+	unassignTasksByMemberFn func(ctx context.Context, projectID, userID uuid.UUID) error
 
 	createTaskFn          func(ctx context.Context, projectID uuid.UUID, title string, description *string, area string, tags []string, status string, assigneeID *uuid.UUID, dueDate *time.Time) (db.Task, error)
 	getTaskByIDFn         func(ctx context.Context, id uuid.UUID) (db.Task, error)
@@ -152,6 +153,14 @@ func (mock *mockProjectRepo) RemoveProjectMember(ctx context.Context, projectID,
 		return mock.removeProjectMemberFn(ctx, projectID, userID)
 	}
 	mock.notSet("RemoveProjectMember")
+	return nil
+}
+
+func (mock *mockProjectRepo) UnassignTasksByMember(ctx context.Context, projectID, userID uuid.UUID) error {
+	if mock.unassignTasksByMemberFn != nil {
+		return mock.unassignTasksByMemberFn(ctx, projectID, userID)
+	}
+	mock.notSet("UnassignTasksByMember")
 	return nil
 }
 
@@ -263,7 +272,7 @@ var (
 // liveProjectRepo returns a mock whose project lookups behave like the real
 // schema (owner + optional member access), parameterised per test.
 func liveProjectRepo() *mockProjectRepo {
-	return &mockProjectRepo{
+	repo := &mockProjectRepo{
 		getProjectByIDFn: func(ctx context.Context, id uuid.UUID) (db.Project, error) {
 			if id != fixtureProject.ID {
 				return db.Project{}, prepo.ErrNotFound
@@ -277,6 +286,10 @@ func liveProjectRepo() *mockProjectRepo {
 			return db.ProjectMember{}, prepo.ErrNotFound
 		},
 	}
+	repo.withTxFn = func(ctx context.Context, fn func(prepo.ProjectRepository) error) error {
+		return fn(repo)
+	}
+	return repo
 }
 
 func newXServices(repo prepo.ProjectRepository, users UserLookup) *Services {

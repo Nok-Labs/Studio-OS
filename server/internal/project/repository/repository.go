@@ -60,6 +60,9 @@ type ProjectRepository interface {
 	// GetUserWithProfile returns one user's public identity, or ErrNotFound.
 	GetUserWithProfile(ctx context.Context, userID uuid.UUID) (db.GetUserWithProfileRow, error)
 	RemoveProjectMember(ctx context.Context, projectID, userID uuid.UUID) error
+	// UnassignTasksByMember clears the removed user's assignments in this
+	// project. Call it in the same transaction as RemoveProjectMember.
+	UnassignTasksByMember(ctx context.Context, projectID, userID uuid.UUID) error
 
 	// ===================================
 	// TASKS
@@ -247,6 +250,14 @@ func (repo *projectRepositoryImpl) RemoveProjectMember(ctx context.Context, proj
 	err := repo.queries.RemoveProjectMember(ctx, db.RemoveProjectMemberParams{
 		ProjectID: projectID,
 		UserID:    userID,
+	})
+	return wrap(err)
+}
+
+func (repo *projectRepositoryImpl) UnassignTasksByMember(ctx context.Context, projectID, userID uuid.UUID) error {
+	err := repo.queries.UnassignTasksByMember(ctx, db.UnassignTasksByMemberParams{
+		ProjectID:  projectID,
+		AssigneeID: &userID,
 	})
 	return wrap(err)
 }
