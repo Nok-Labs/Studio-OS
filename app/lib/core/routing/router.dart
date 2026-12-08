@@ -10,6 +10,7 @@ import 'package:studio_os/features/auth/ui/reset_password/reset_password_screen.
 import 'package:studio_os/features/auth/ui/verify/verify_screen.dart';
 import 'package:studio_os/features/dashboard/ui/dashboard_screen.dart';
 import 'package:studio_os/features/dashboard/ui/my_tasks_screen.dart';
+import 'package:studio_os/features/projects/ui/archived_projects_screen.dart';
 import 'package:studio_os/features/projects/ui/project_shell.dart';
 import 'package:studio_os/features/projects/ui/tabs/overview_tab.dart';
 import 'package:studio_os/features/projects/ui/tabs/settings_tab.dart';
@@ -141,6 +142,12 @@ GoRouter router(Ref ref) {
         path: '/settings',
         name: 'settings',
         builder: (context, state) => const SettingsScreen(),
+      ),
+
+      GoRoute(
+        path: '/projects/archived',
+        name: 'archivedProjects',
+        builder: (context, state) => const ArchivedProjectsScreen(),
       ),
 
       // The shell hangs off the parameterized project route. go_router does

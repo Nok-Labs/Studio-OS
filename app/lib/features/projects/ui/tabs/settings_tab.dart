@@ -1,11 +1,72 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:studio_os/core/constants/constants.dart';
+import 'package:studio_os/core/presentation/layout/responsive.dart';
+import 'package:studio_os/core/presentation/layout/window_size.dart';
+import 'package:studio_os/core/presentation/toast/toast_extensions.dart';
+import 'package:studio_os/features/auth/ui/profile/controllers/profile_controller.dart';
+import 'package:studio_os/features/projects/ui/controller/projects_controller.dart';
 
-/// Placeholder for the project Settings tab. Filled in by S6.
-class ProjectSettingsTab extends StatelessWidget {
+/// Project settings. Archive is owner-only, like delete and status changes.
+class ProjectSettingsTab extends ConsumerWidget {
   const ProjectSettingsTab({super.key, required this.projectId});
 
   final String projectId;
 
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final insets = Insets.of(windowSizeFor(MediaQuery.sizeOf(context).width));
+    final projects = ref.watch(projectsProvider).value;
+    final project = ProjectsController.fromList(projects, projectId);
+    final profile = ref.watch(profileProvider).value;
+    final isOwner =
+        project != null && profile != null && project.ownerId == profile.id;
+
+    if (project == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return ListView(
+      padding: EdgeInsets.all(insets.page),
+      children: [
+        ShadCard(
+          padding: const EdgeInsets.all(UIConstants.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                project.name,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: UIConstants.sm),
+              Text(
+                project.status,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: ShadTheme.of(context).colorScheme.mutedForeground,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (isOwner) ...[
+          const SizedBox(height: UIConstants.lg),
+          ShadButton.outline(
+            onPressed: () async {
+              try {
+                await ref
+                    .read(projectsProvider.notifier)
+                    .archiveProject(project.id);
+                if (context.mounted) context.goNamed('projects');
+              } catch (error) {
+                if (context.mounted) context.showFailureToast(error);
+              }
+            },
+            child: const Text('Archive project'),
+          ),
+        ],
+      ],
+    );
+  }
 }

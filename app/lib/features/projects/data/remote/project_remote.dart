@@ -48,6 +48,44 @@ class ProjectRemote {
     }
   }
 
+  /// Archived projects are owner-only; they never appear in [listProjects].
+  Future<Either<Failure, ProjectListResponse>> listArchivedProjects() async {
+    try {
+      final response = await _dio.get('/v1/projects/archived');
+      return Right(ProjectListResponse.fromJson(response.data));
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (e) {
+      return Left(mapException(e));
+    }
+  }
+
+  Future<Either<Failure, ProjectResponse>> archiveProject(
+    String projectId,
+  ) async {
+    try {
+      final response = await _dio.post('/v1/projects/$projectId/archive');
+      return Right(ProjectResponse.fromJson(response.data));
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (e) {
+      return Left(mapException(e));
+    }
+  }
+
+  Future<Either<Failure, ProjectResponse>> restoreProject(
+    String projectId,
+  ) async {
+    try {
+      final response = await _dio.post('/v1/projects/$projectId/restore');
+      return Right(ProjectResponse.fromJson(response.data));
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (e) {
+      return Left(mapException(e));
+    }
+  }
+
   Future<Either<Failure, ProjectResponse>> getProject(String projectId) async {
     try {
       final response = await _dio.get('/v1/projects/$projectId');

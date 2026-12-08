@@ -325,4 +325,4 @@ final class MyTasksViewProvider
   }
 }
 
-String _$myTasksViewHash() => r'33d76952f001066f1162a338a2be8af562f1cfcc';
+String _$myTasksViewHash() => r'e97fa366ed8d06732c248ae13924663035a5f7ae';

@@ -116,7 +116,7 @@ AsyncValue<MyTasksView> myTasksView(Ref ref) {
       for (final group in DueGroup.values) group: <TaskData>[],
     };
     for (final task in filtered) {
-      groups[_dueGroup(task, now)]!.add(task);
+      groups[dueGroupForTask(task, now)]!.add(task);
     }
     for (final group in groups.values) {
       group.sort((a, b) {
@@ -136,7 +136,7 @@ AsyncValue<MyTasksView> myTasksView(Ref ref) {
   });
 }
 
-DueGroup _dueGroup(TaskData task, DateTime now) {
+DueGroup dueGroupForTask(TaskData task, DateTime now) {
   final due = task.dueDate;
   if (due == null) return DueGroup.noDate;
   final day = DateTime(due.year, due.month, due.day);

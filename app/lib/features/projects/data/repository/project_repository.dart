@@ -40,6 +40,18 @@ class ProjectRepository {
     return _unwrap(_remote.listProjects(), (r) => r.data);
   }
 
+  Future<Either<Failure, List<ProjectData>>> listArchivedProjects() {
+    return _unwrap(_remote.listArchivedProjects(), (r) => r.data);
+  }
+
+  Future<Either<Failure, ProjectData>> archiveProject(String projectId) {
+    return _unwrap(_remote.archiveProject(projectId), (r) => r.data);
+  }
+
+  Future<Either<Failure, ProjectData>> restoreProject(String projectId) {
+    return _unwrap(_remote.restoreProject(projectId), (r) => r.data);
+  }
+
   Future<Either<Failure, ProjectData>> getProject(String projectId) {
     return _unwrap(_remote.getProject(projectId), (r) => r.data);
   }

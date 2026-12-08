@@ -44,6 +44,30 @@ class ProjectsController extends _$ProjectsController {
     );
   }
 
+  Future<void> archiveProject(String id) async {
+    final result = await ref.read(projectRepositoryProvider).archiveProject(id);
+    result.fold(
+      ifLeft: (failure) => throw failure,
+      ifRight: (_) {
+        final current = state.value ?? const <ProjectData>[];
+        state = AsyncValue.data(current.where((p) => p.id != id).toList());
+      },
+    );
+    ref.invalidate(archivedProjectsProvider);
+  }
+
+  Future<void> restoreProject(String id) async {
+    final result = await ref.read(projectRepositoryProvider).restoreProject(id);
+    result.fold(
+      ifLeft: (failure) => throw failure,
+      ifRight: (project) {
+        final current = state.value ?? const <ProjectData>[];
+        state = AsyncValue.data(_sorted([project, ...current]));
+      },
+    );
+    ref.invalidate(archivedProjectsProvider);
+  }
+
   Future<void> deleteProject(String id) async {
     final result = await ref.read(projectRepositoryProvider).deleteProject(id);
 
@@ -58,7 +82,11 @@ class ProjectsController extends _$ProjectsController {
 
   List<ProjectData> _sorted(List<ProjectData> projects) {
     final sorted = [...projects];
-    sorted.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    sorted.sort(
+      (a, b) => (b.lastActivityAt ?? b.updatedAt).compareTo(
+        a.lastActivityAt ?? a.updatedAt,
+      ),
+    );
     return sorted;
   }
 
@@ -71,5 +99,20 @@ class ProjectsController extends _$ProjectsController {
       if (project.id == id) return project;
     }
     return null;
+  }
+}
+
+/// Owner-only archived projects, newest archive first.
+@Riverpod(name: 'archivedProjectsProvider')
+class ArchivedProjectsController extends _$ArchivedProjectsController {
+  @override
+  Future<List<ProjectData>> build() async {
+    final result = await ref
+        .read(projectRepositoryProvider)
+        .listArchivedProjects();
+    return result.fold(
+      ifLeft: (failure) => throw failure,
+      ifRight: (projects) => projects,
+    );
   }
 }

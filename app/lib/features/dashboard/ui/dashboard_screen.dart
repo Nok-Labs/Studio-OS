@@ -31,6 +31,7 @@ class DashboardScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = ShadTheme.of(context).colorScheme;
+    final scaffoldKey = useMemoized(() => GlobalKey<ScaffoldState>());
 
     final searchController = useTextEditingController();
     final searchFocus = useFocusNode();
@@ -46,6 +47,8 @@ class DashboardScreen extends HookConsumerWidget {
     final rawQuery = ref.watch(dashboardSearchQueryProvider).trim();
     final view = ref.watch(filteredProjectsProvider).value;
     final showChrome = (view?.hasAny ?? false) || rawQuery.isNotEmpty;
+    final archived = ref.watch(archivedProjectsProvider).value ?? const [];
+    final hasArchivedProjects = archived.isNotEmpty;
 
     void createProject() => openCreateProject(context);
 
@@ -66,6 +69,7 @@ class DashboardScreen extends HookConsumerWidget {
             final insets = Insets.of(size);
 
             return Scaffold(
+              key: scaffoldKey,
               backgroundColor: colors.background,
               drawer: const AppDrawer(current: AppDestination.projects),
               body: SafeArea(
@@ -75,7 +79,7 @@ class DashboardScreen extends HookConsumerWidget {
                     AppHeader(
                       size: size,
                       insets: insets,
-                      onMenu: () => Scaffold.of(context).openDrawer(),
+                      onMenu: () => scaffoldKey.currentState?.openDrawer(),
                       search: showChrome && size != WindowSize.compact
                           ? ProjectsSearchBar(
                               controller: searchController,
@@ -107,6 +111,9 @@ class DashboardScreen extends HookConsumerWidget {
                             .read(dashboardFilterProvider.notifier)
                             .setFilter(v),
                         onCreate: createProject,
+                        onArchived: hasArchivedProjects
+                            ? () => context.goNamed('archivedProjects')
+                            : null,
                       ),
                     Expanded(child: _body(context, ref, size, insets)),
                   ],

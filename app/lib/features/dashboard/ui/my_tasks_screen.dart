@@ -31,6 +31,7 @@ class MyTasksScreen extends HookConsumerWidget {
 
     final searchController = useTextEditingController();
     final searchFocus = useFocusNode();
+    final scaffoldKey = useMemoized(() => GlobalKey<ScaffoldState>());
     final initialized = useRef(false);
 
     useEffect(() {
@@ -64,6 +65,7 @@ class MyTasksScreen extends HookConsumerWidget {
     }
 
     return Scaffold(
+      key: scaffoldKey,
       backgroundColor: colors.background,
       drawer: const AppDrawer(current: AppDestination.myTasks),
       body: SafeArea(
@@ -75,7 +77,7 @@ class MyTasksScreen extends HookConsumerWidget {
                 AppHeader(
                   size: size,
                   insets: insets,
-                  onMenu: () => Scaffold.of(context).openDrawer(),
+                  onMenu: () => scaffoldKey.currentState?.openDrawer(),
                   search: size == WindowSize.compact
                       ? null
                       : ProjectsSearchBar(

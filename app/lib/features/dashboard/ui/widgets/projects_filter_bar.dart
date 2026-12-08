@@ -14,12 +14,14 @@ class ProjectsFilterBar extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.onCreate,
+    this.onArchived,
   });
 
   final Insets insets;
   final ProjectFilter value;
   final ValueChanged<ProjectFilter> onChanged;
   final VoidCallback? onCreate;
+  final VoidCallback? onArchived;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,12 @@ class ProjectsFilterBar extends StatelessWidget {
               const SizedBox(width: UIConstants.xs),
           ],
           const Spacer(),
+          if (onArchived != null)
+            IconButton(
+              tooltip: 'Archived projects',
+              onPressed: onArchived,
+              icon: const Icon(LucideIcons.archive, size: UIConstants.iconMd),
+            ),
           if (onCreate != null)
             ShadButton.outline(
               onPressed: onCreate,
