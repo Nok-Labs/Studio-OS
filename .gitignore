@@ -1,2 +1,5 @@
 # Vendored documentation for AI tools (offline reference)
 docs/shadcn_ui/
+
+# Local AI specs and plans
+docs/superpowers/
