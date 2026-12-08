@@ -32,4 +32,9 @@ class UIConstants {
   // Project workspace rail widths (dp)
   static const double projectRailWidth = 280;
   static const double projectRailCollapsedWidth = 64;
+
+  // Icon sizes and hit areas (dp). Glyphs stay inside a larger tap target.
+  static const double iconSm = 16;
+  static const double iconMd = 18;
+  static const double touchTarget = 48;
 }
