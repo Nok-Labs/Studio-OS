@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
@@ -13,7 +14,7 @@ import 'package:studio_os/core/presentation/toast/toast_extensions.dart';
 import 'package:studio_os/features/projects/ui/controller/projects_controller.dart';
 
 /// Owner-only list of archived projects. Members never see this screen.
-class ArchivedProjectsScreen extends ConsumerWidget {
+class ArchivedProjectsScreen extends HookConsumerWidget {
   const ArchivedProjectsScreen({super.key});
 
   @override
@@ -22,8 +23,10 @@ class ArchivedProjectsScreen extends ConsumerWidget {
     final size = windowSizeFor(MediaQuery.sizeOf(context).width);
     final insets = Insets.of(size);
     final async = ref.watch(archivedProjectsProvider);
+    final scaffoldKey = useMemoized(() => GlobalKey<ScaffoldState>());
 
     return Scaffold(
+      key: scaffoldKey,
       backgroundColor: colors.background,
       drawer: const AppDrawer(current: AppDestination.projects),
       body: SafeArea(
@@ -32,7 +35,7 @@ class ArchivedProjectsScreen extends ConsumerWidget {
             AppHeader(
               size: size,
               insets: insets,
-              onMenu: () => Scaffold.of(context).openDrawer(),
+              onMenu: () => scaffoldKey.currentState?.openDrawer(),
             ),
             Divider(height: 1, color: colors.border),
             Expanded(

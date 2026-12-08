@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:studio_os/features/auth/ui/profile/controllers/profile_controller.dart';
 import 'package:studio_os/features/projects/data/models/project.dart';
 import 'package:studio_os/features/projects/data/models/task.dart';
 import 'package:studio_os/features/projects/data/repository/project_repository.dart';
@@ -44,6 +45,7 @@ class MyTasksController extends _$MyTasksController {
             area: 'backend',
             tags: const [],
             status: 'todo',
+            assigneeId: ref.read(profileProvider).value?.id,
           ),
         );
     result.fold(ifLeft: (failure) => throw failure, ifRight: (_) => null);

@@ -10,8 +10,10 @@ import 'package:studio_os/core/presentation/layout/responsive.dart';
 import 'package:studio_os/core/presentation/layout/window_size.dart';
 import 'package:studio_os/core/theme/color_scheme.dart';
 import 'package:studio_os/features/dashboard/ui/controller/my_tasks_controller.dart';
+import 'package:studio_os/features/dashboard/ui/widgets/my_task_create_dialog.dart';
 import 'package:studio_os/features/projects/data/models/task.dart';
 import 'package:studio_os/features/projects/ui/controller/project_tasks_controller.dart';
+import 'package:studio_os/features/projects/ui/controller/projects_controller.dart';
 
 /// Tasks for one project. The scope chip switches to the signed-in user's
 /// cross-project work without leaving the project.
@@ -34,6 +36,18 @@ class ProjectTasksTab extends HookConsumerWidget {
         : ref.watch(projectTasksProvider(projectId));
     final query = searchController.text.trim().toLowerCase();
 
+    void openCreate() {
+      final projects = ref.read(projectsProvider).value ?? const [];
+      showShadDialog<void>(
+        context: context,
+        builder: (context) => MyTaskCreateDialog(
+          projects: projects,
+          initialProjectId: projectId,
+          onCreated: () => ref.invalidate(projectTasksProvider(projectId)),
+        ),
+      );
+    }
+
     return Column(
       children: [
         Padding(
@@ -55,6 +69,12 @@ class ProjectTasksTab extends HookConsumerWidget {
                 label: board.value ? 'Board' : 'List',
                 selected: false,
                 onTap: () => board.value = !board.value,
+              ),
+              const SizedBox(width: UIConstants.sm),
+              ShadButton.outline(
+                size: ShadButtonSize.sm,
+                onPressed: openCreate,
+                child: const Text('New task'),
               ),
               const SizedBox(width: UIConstants.sm),
               Expanded(
@@ -85,10 +105,14 @@ class ProjectTasksTab extends HookConsumerWidget {
                         )
                         .toList();
               if (filtered.isEmpty) {
-                return const EmptyState(
+                return EmptyState(
                   icon: LucideIcons.listTodo,
                   title: 'No tasks yet',
                   message: 'Tasks in this scope will show up here.',
+                  action: ShadButton(
+                    onPressed: openCreate,
+                    child: const Text('New task'),
+                  ),
                 );
               }
               final content = board.value

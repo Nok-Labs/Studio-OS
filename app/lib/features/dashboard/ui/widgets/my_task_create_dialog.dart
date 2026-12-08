@@ -10,16 +10,23 @@ import 'package:studio_os/features/projects/data/models/project.dart';
 /// Creates a task directly from the front door. A project is required because
 /// tasks always belong to one project on the server.
 class MyTaskCreateDialog extends HookConsumerWidget {
-  const MyTaskCreateDialog({super.key, required this.projects});
+  const MyTaskCreateDialog({
+    super.key,
+    required this.projects,
+    this.initialProjectId,
+    this.onCreated,
+  });
 
   final List<ProjectData> projects;
+  final String? initialProjectId;
+  final VoidCallback? onCreated;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final formKey = useMemoized(() => GlobalKey<ShadFormState>());
     final titleController = useTextEditingController();
     final projectId = useState<String?>(
-      projects.isEmpty ? null : projects.first.id,
+      initialProjectId ?? (projects.isEmpty ? null : projects.first.id),
     );
     final isLoading = useState(false);
 
@@ -32,6 +39,7 @@ class MyTaskCreateDialog extends HookConsumerWidget {
         await ref
             .read(myTasksProvider.notifier)
             .createTask(projectId: selected, title: titleController.text);
+        onCreated?.call();
         if (context.mounted) Navigator.of(context).pop();
       } catch (error) {
         if (context.mounted) context.showFailureToast(error);

@@ -43,7 +43,9 @@ class ProjectShell extends HookConsumerWidget {
     final effectiveProjectId = projectId.isNotEmpty
         ? projectId
         : _projectIdFrom(context);
-    final projects = ref.watch(projectsProvider).value;
+    final projectsAsync = ref.watch(projectsProvider);
+    final projects = projectsAsync.value;
+    final projectsLoadFailed = projectsAsync.hasError;
     final project = ProjectsController.fromList(projects, effectiveProjectId);
 
     return LayoutBuilder(
@@ -111,6 +113,8 @@ class ProjectShell extends HookConsumerWidget {
                         project: project,
                         projects: projects ?? const [],
                         switcher: switcher,
+                        loadFailed: projectsLoadFailed,
+                        onRetry: () => ref.invalidate(projectsProvider),
                       ),
                       Expanded(child: content),
                     ],
@@ -130,6 +134,8 @@ class ProjectShell extends HookConsumerWidget {
     required ProjectData? project,
     required List<ProjectData> projects,
     required ShadPopoverController switcher,
+    required bool loadFailed,
+    required VoidCallback onRetry,
   }) {
     final colors = ShadTheme.of(context).colorScheme;
 
@@ -227,6 +233,8 @@ class ProjectShell extends HookConsumerWidget {
               project: project,
               projects: projects,
               switcher: switcher,
+              loadFailed: loadFailed,
+              onRetry: onRetry,
             ),
           ),
         ],
@@ -320,6 +328,8 @@ class ProjectShell extends HookConsumerWidget {
     required ProjectData? project,
     required List<ProjectData> projects,
     required ShadPopoverController switcher,
+    required bool loadFailed,
+    required VoidCallback onRetry,
   }) {
     final theme = Theme.of(context);
     final colors = ShadTheme.of(context).colorScheme;
@@ -363,22 +373,33 @@ class ProjectShell extends HookConsumerWidget {
                           ),
                         ),
                         Text(
-                          project?.name ?? 'Loading…',
+                          loadFailed
+                              ? 'Couldn’t load'
+                              : project?.name ?? 'Loading…',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: colors.foreground,
+                            color: loadFailed
+                                ? colors.destructive
+                                : colors.foreground,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Icon(
-                    LucideIcons.chevronsUpDown,
-                    size: 14,
-                    color: colors.mutedForeground,
-                  ),
+                  if (loadFailed)
+                    IconButton(
+                      tooltip: 'Retry',
+                      onPressed: onRetry,
+                      icon: const Icon(LucideIcons.refreshCw, size: 14),
+                    )
+                  else
+                    Icon(
+                      LucideIcons.chevronsUpDown,
+                      size: 14,
+                      color: colors.mutedForeground,
+                    ),
                 ],
               )
             : Icon(LucideIcons.folder, size: 18, color: colors.foreground),

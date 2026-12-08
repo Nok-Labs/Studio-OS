@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/constants/constants.dart';
+import 'package:studio_os/core/errors/app_error_view.dart';
+import 'package:studio_os/core/presentation/feedback/error_state.dart';
 import 'package:studio_os/core/presentation/layout/responsive.dart';
 import 'package:studio_os/core/presentation/layout/window_size.dart';
 import 'package:studio_os/core/presentation/toast/toast_extensions.dart';
@@ -18,8 +20,15 @@ class ProjectSettingsTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final insets = Insets.of(windowSizeFor(MediaQuery.sizeOf(context).width));
-    final projects = ref.watch(projectsProvider).value;
-    final project = ProjectsController.fromList(projects, projectId);
+    final projectsAsync = ref.watch(projectsProvider);
+    if (projectsAsync.hasError) {
+      return ErrorState(
+        title: 'Couldn’t load this project',
+        message: AppErrorView.from(projectsAsync.error!).description,
+        onRetry: () => ref.invalidate(projectsProvider),
+      );
+    }
+    final project = ProjectsController.fromList(projectsAsync.value, projectId);
     final profile = ref.watch(profileProvider).value;
     final isOwner =
         project != null && profile != null && project.ownerId == profile.id;
