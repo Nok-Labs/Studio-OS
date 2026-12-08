@@ -80,7 +80,7 @@ class MyTaskProjectFilter extends _$MyTaskProjectFilter {
 @riverpod
 class MyTaskViewMode extends _$MyTaskViewMode {
   @override
-  TaskViewMode build() => TaskViewMode.list;
+  TaskViewMode? build() => null;
 
   void set(TaskViewMode value) => state = value;
 }

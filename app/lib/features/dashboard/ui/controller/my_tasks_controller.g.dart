@@ -36,7 +36,7 @@ final class MyTasksControllerProvider
   MyTasksController create() => MyTasksController();
 }
 
-String _$myTasksControllerHash() => r'e74909776784e44092a1a00f5b33a141a2002bfc';
+String _$myTasksControllerHash() => r'477a8433dd2530a190e5e02df2ea14090471af59';
 
 /// Tasks assigned to the signed-in user across live projects.
 
@@ -223,7 +223,7 @@ abstract class _$MyTaskProjectFilter extends $Notifier<String?> {
 const myTaskViewModeProvider = MyTaskViewModeProvider._();
 
 final class MyTaskViewModeProvider
-    extends $NotifierProvider<MyTaskViewMode, TaskViewMode> {
+    extends $NotifierProvider<MyTaskViewMode, TaskViewMode?> {
   const MyTaskViewModeProvider._()
     : super(
         from: null,
@@ -243,28 +243,28 @@ final class MyTaskViewModeProvider
   MyTaskViewMode create() => MyTaskViewMode();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(TaskViewMode value) {
+  Override overrideWithValue(TaskViewMode? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<TaskViewMode>(value),
+      providerOverride: $SyncValueProvider<TaskViewMode?>(value),
     );
   }
 }
 
-String _$myTaskViewModeHash() => r'8a0f27f90da3b5cc6c3dbd74cab25be41fb954d9';
+String _$myTaskViewModeHash() => r'dc65e762e62fe768112f8c0cb4be94ea9434b23a';
 
-abstract class _$MyTaskViewMode extends $Notifier<TaskViewMode> {
-  TaskViewMode build();
+abstract class _$MyTaskViewMode extends $Notifier<TaskViewMode?> {
+  TaskViewMode? build();
   @$mustCallSuper
   @override
   void runBuild() {
     final created = build();
-    final ref = this.ref as $Ref<TaskViewMode, TaskViewMode>;
+    final ref = this.ref as $Ref<TaskViewMode?, TaskViewMode?>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<TaskViewMode, TaskViewMode>,
-              TaskViewMode,
+              AnyNotifier<TaskViewMode?, TaskViewMode?>,
+              TaskViewMode?,
               Object?,
               Object?
             >;

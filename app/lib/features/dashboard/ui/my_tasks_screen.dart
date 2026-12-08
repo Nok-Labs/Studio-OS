@@ -32,7 +32,6 @@ class MyTasksScreen extends HookConsumerWidget {
     final searchController = useTextEditingController();
     final searchFocus = useFocusNode();
     final scaffoldKey = useMemoized(() => GlobalKey<ScaffoldState>());
-    final initialized = useRef(false);
 
     useEffect(() {
       void sync() => ref
@@ -41,20 +40,6 @@ class MyTasksScreen extends HookConsumerWidget {
       searchController.addListener(sync);
       return () => searchController.removeListener(sync);
     }, [searchController]);
-
-    useEffect(() {
-      if (!initialized.value) {
-        initialized.value = true;
-        ref
-            .read(myTaskViewModeProvider.notifier)
-            .set(
-              size == WindowSize.compact
-                  ? TaskViewMode.list
-                  : TaskViewMode.board,
-            );
-      }
-      return null;
-    }, [size]);
 
     void openCreate() {
       final projects = ref.read(projectsProvider).value ?? const [];
@@ -127,10 +112,13 @@ class MyTaskToolbar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final insets = Insets.of(windowSizeFor(MediaQuery.sizeOf(context).width));
+    final size = windowSizeFor(MediaQuery.sizeOf(context).width);
+    final insets = Insets.of(size);
     final projectFilter = ref.watch(myTaskProjectFilterProvider);
     final status = ref.watch(myTaskStatusFilterProvider);
-    final mode = ref.watch(myTaskViewModeProvider);
+    final mode =
+        ref.watch(myTaskViewModeProvider) ??
+        (size == WindowSize.compact ? TaskViewMode.list : TaskViewMode.board);
     final projects = ref.watch(projectsProvider).value ?? const [];
 
     return Padding(
@@ -241,7 +229,9 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(myTasksViewProvider);
-    final mode = ref.watch(myTaskViewModeProvider);
+    final mode =
+        ref.watch(myTaskViewModeProvider) ??
+        (size == WindowSize.compact ? TaskViewMode.list : TaskViewMode.board);
 
     return async.when(
       loading: () => _Skeleton(insets: insets),
