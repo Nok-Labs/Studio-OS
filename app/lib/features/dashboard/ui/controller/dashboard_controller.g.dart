@@ -116,16 +116,16 @@ abstract class _$DashboardSearchQuery extends $Notifier<String> {
   }
 }
 
-/// Filters [projectsProvider] by status and search query, then splits into
-/// Recents (updated within 7 days, capped at 3, falling back to the 3 most
-/// recent) and Older.
+/// Filters [projectsProvider] by status and search query, drops archived
+/// projects, then splits into Recents (activity within 7 days, capped at 3,
+/// falling back to the 3 most recent) and Older.
 
 @ProviderFor(filteredProjects)
 const filteredProjectsProvider = FilteredProjectsProvider._();
 
-/// Filters [projectsProvider] by status and search query, then splits into
-/// Recents (updated within 7 days, capped at 3, falling back to the 3 most
-/// recent) and Older.
+/// Filters [projectsProvider] by status and search query, drops archived
+/// projects, then splits into Recents (activity within 7 days, capped at 3,
+/// falling back to the 3 most recent) and Older.
 
 final class FilteredProjectsProvider
     extends
@@ -135,9 +135,9 @@ final class FilteredProjectsProvider
           AsyncValue<DashboardProjectsView>
         >
     with $Provider<AsyncValue<DashboardProjectsView>> {
-  /// Filters [projectsProvider] by status and search query, then splits into
-  /// Recents (updated within 7 days, capped at 3, falling back to the 3 most
-  /// recent) and Older.
+  /// Filters [projectsProvider] by status and search query, drops archived
+  /// projects, then splits into Recents (activity within 7 days, capped at 3,
+  /// falling back to the 3 most recent) and Older.
   const FilteredProjectsProvider._()
     : super(
         from: null,
@@ -174,4 +174,4 @@ final class FilteredProjectsProvider
   }
 }
 
-String _$filteredProjectsHash() => r'4357c92b40293106c3eeab20929a8767966667d9';
+String _$filteredProjectsHash() => r'e24c4becbe999caf9fc1aafa2129299802e994f4';

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:studio_os/core/errors/app_error_view.dart';
+import 'package:studio_os/core/presentation/chrome/app_drawer.dart';
 import 'package:studio_os/core/presentation/chrome/app_header.dart';
 import 'package:studio_os/core/presentation/feedback/error_state.dart';
 import 'package:studio_os/core/presentation/layout/responsive.dart';
@@ -22,7 +23,8 @@ import 'package:studio_os/features/dashboard/ui/widgets/projects_skeleton.dart';
 import 'package:studio_os/features/projects/ui/controller/projects_controller.dart';
 import 'package:studio_os/features/projects/ui/widgets/create_project_launcher.dart';
 
-/// Landing screen after sign-in: the projects overview.
+/// Projects screen: the studio's live projects. The sign-in landing screen is
+/// the My-tasks screen; projects are reached from the temporary drawer.
 class DashboardScreen extends HookConsumerWidget {
   const DashboardScreen({super.key});
 
@@ -49,10 +51,12 @@ class DashboardScreen extends HookConsumerWidget {
 
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
-            searchFocus.requestFocus(),
-        const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () =>
-            searchFocus.requestFocus(),
+        if (!kIsWeb) ...{
+          const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
+              searchFocus.requestFocus(),
+          const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () =>
+              searchFocus.requestFocus(),
+        },
       },
       child: Focus(
         autofocus: true,
@@ -63,6 +67,7 @@ class DashboardScreen extends HookConsumerWidget {
 
             return Scaffold(
               backgroundColor: colors.background,
+              drawer: const AppDrawer(current: AppDestination.projects),
               body: SafeArea(
                 bottom: false,
                 child: Column(
@@ -70,6 +75,7 @@ class DashboardScreen extends HookConsumerWidget {
                     AppHeader(
                       size: size,
                       insets: insets,
+                      onMenu: () => Scaffold.of(context).openDrawer(),
                       search: showChrome && size != WindowSize.compact
                           ? ProjectsSearchBar(
                               controller: searchController,

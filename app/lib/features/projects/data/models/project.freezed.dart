@@ -565,7 +565,7 @@ as List<ProjectData>,
 /// @nodoc
 mixin _$ProjectData {
 
- String get id;@JsonKey(name: 'owner_id') String get ownerId; String get name; String? get summary; String get status; Map<String, dynamic>? get metadata;@JsonKey(name: 'deleted_at') DateTime? get deletedAt;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt;
+ String get id;@JsonKey(name: 'owner_id') String get ownerId; String get name; String? get summary; String get status; Map<String, dynamic>? get metadata;@JsonKey(name: 'deleted_at') DateTime? get deletedAt;@JsonKey(name: 'archived_at') DateTime? get archivedAt;@JsonKey(name: 'last_activity_at') DateTime? get lastActivityAt;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt;
 /// Create a copy of ProjectData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -578,16 +578,16 @@ $ProjectDataCopyWith<ProjectData> get copyWith => _$ProjectDataCopyWithImpl<Proj
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectData&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.metadata, metadata)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectData&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.metadata, metadata)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.archivedAt, archivedAt) || other.archivedAt == archivedAt)&&(identical(other.lastActivityAt, lastActivityAt) || other.lastActivityAt == lastActivityAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,ownerId,name,summary,status,const DeepCollectionEquality().hash(metadata),deletedAt,createdAt,updatedAt);
+int get hashCode => Object.hash(runtimeType,id,ownerId,name,summary,status,const DeepCollectionEquality().hash(metadata),deletedAt,archivedAt,lastActivityAt,createdAt,updatedAt);
 
 @override
 String toString() {
-  return 'ProjectData(id: $id, ownerId: $ownerId, name: $name, summary: $summary, status: $status, metadata: $metadata, deletedAt: $deletedAt, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'ProjectData(id: $id, ownerId: $ownerId, name: $name, summary: $summary, status: $status, metadata: $metadata, deletedAt: $deletedAt, archivedAt: $archivedAt, lastActivityAt: $lastActivityAt, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -598,7 +598,7 @@ abstract mixin class $ProjectDataCopyWith<$Res>  {
   factory $ProjectDataCopyWith(ProjectData value, $Res Function(ProjectData) _then) = _$ProjectDataCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'owner_id') String ownerId, String name, String? summary, String status, Map<String, dynamic>? metadata,@JsonKey(name: 'deleted_at') DateTime? deletedAt,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
+ String id,@JsonKey(name: 'owner_id') String ownerId, String name, String? summary, String status, Map<String, dynamic>? metadata,@JsonKey(name: 'deleted_at') DateTime? deletedAt,@JsonKey(name: 'archived_at') DateTime? archivedAt,@JsonKey(name: 'last_activity_at') DateTime? lastActivityAt,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
 });
 
 
@@ -615,7 +615,7 @@ class _$ProjectDataCopyWithImpl<$Res>
 
 /// Create a copy of ProjectData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? summary = freezed,Object? status = null,Object? metadata = freezed,Object? deletedAt = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? summary = freezed,Object? status = null,Object? metadata = freezed,Object? deletedAt = freezed,Object? archivedAt = freezed,Object? lastActivityAt = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
@@ -624,6 +624,8 @@ as String,summary: freezed == summary ? _self.summary : summary // ignore: cast_
 as String?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,metadata: freezed == metadata ? _self.metadata : metadata // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,deletedAt: freezed == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,archivedAt: freezed == archivedAt ? _self.archivedAt : archivedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,lastActivityAt: freezed == lastActivityAt ? _self.lastActivityAt : lastActivityAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
@@ -711,10 +713,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name,  String? summary,  String status,  Map<String, dynamic>? metadata, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name,  String? summary,  String status,  Map<String, dynamic>? metadata, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'archived_at')  DateTime? archivedAt, @JsonKey(name: 'last_activity_at')  DateTime? lastActivityAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProjectData() when $default != null:
-return $default(_that.id,_that.ownerId,_that.name,_that.summary,_that.status,_that.metadata,_that.deletedAt,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.summary,_that.status,_that.metadata,_that.deletedAt,_that.archivedAt,_that.lastActivityAt,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -732,10 +734,10 @@ return $default(_that.id,_that.ownerId,_that.name,_that.summary,_that.status,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name,  String? summary,  String status,  Map<String, dynamic>? metadata, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name,  String? summary,  String status,  Map<String, dynamic>? metadata, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'archived_at')  DateTime? archivedAt, @JsonKey(name: 'last_activity_at')  DateTime? lastActivityAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _ProjectData():
-return $default(_that.id,_that.ownerId,_that.name,_that.summary,_that.status,_that.metadata,_that.deletedAt,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.summary,_that.status,_that.metadata,_that.deletedAt,_that.archivedAt,_that.lastActivityAt,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -752,10 +754,10 @@ return $default(_that.id,_that.ownerId,_that.name,_that.summary,_that.status,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name,  String? summary,  String status,  Map<String, dynamic>? metadata, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'owner_id')  String ownerId,  String name,  String? summary,  String status,  Map<String, dynamic>? metadata, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'archived_at')  DateTime? archivedAt, @JsonKey(name: 'last_activity_at')  DateTime? lastActivityAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _ProjectData() when $default != null:
-return $default(_that.id,_that.ownerId,_that.name,_that.summary,_that.status,_that.metadata,_that.deletedAt,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.ownerId,_that.name,_that.summary,_that.status,_that.metadata,_that.deletedAt,_that.archivedAt,_that.lastActivityAt,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -767,7 +769,7 @@ return $default(_that.id,_that.ownerId,_that.name,_that.summary,_that.status,_th
 @JsonSerializable()
 
 class _ProjectData implements ProjectData {
-  const _ProjectData({required this.id, @JsonKey(name: 'owner_id') required this.ownerId, required this.name, this.summary, required this.status, final  Map<String, dynamic>? metadata, @JsonKey(name: 'deleted_at') this.deletedAt, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt}): _metadata = metadata;
+  const _ProjectData({required this.id, @JsonKey(name: 'owner_id') required this.ownerId, required this.name, this.summary, required this.status, final  Map<String, dynamic>? metadata, @JsonKey(name: 'deleted_at') this.deletedAt, @JsonKey(name: 'archived_at') this.archivedAt, @JsonKey(name: 'last_activity_at') this.lastActivityAt, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt}): _metadata = metadata;
   factory _ProjectData.fromJson(Map<String, dynamic> json) => _$ProjectDataFromJson(json);
 
 @override final  String id;
@@ -785,6 +787,8 @@ class _ProjectData implements ProjectData {
 }
 
 @override@JsonKey(name: 'deleted_at') final  DateTime? deletedAt;
+@override@JsonKey(name: 'archived_at') final  DateTime? archivedAt;
+@override@JsonKey(name: 'last_activity_at') final  DateTime? lastActivityAt;
 @override@JsonKey(name: 'created_at') final  DateTime createdAt;
 @override@JsonKey(name: 'updated_at') final  DateTime updatedAt;
 
@@ -801,16 +805,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectData&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._metadata, _metadata)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectData&&(identical(other.id, id) || other.id == id)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.name, name) || other.name == name)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._metadata, _metadata)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.archivedAt, archivedAt) || other.archivedAt == archivedAt)&&(identical(other.lastActivityAt, lastActivityAt) || other.lastActivityAt == lastActivityAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,ownerId,name,summary,status,const DeepCollectionEquality().hash(_metadata),deletedAt,createdAt,updatedAt);
+int get hashCode => Object.hash(runtimeType,id,ownerId,name,summary,status,const DeepCollectionEquality().hash(_metadata),deletedAt,archivedAt,lastActivityAt,createdAt,updatedAt);
 
 @override
 String toString() {
-  return 'ProjectData(id: $id, ownerId: $ownerId, name: $name, summary: $summary, status: $status, metadata: $metadata, deletedAt: $deletedAt, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'ProjectData(id: $id, ownerId: $ownerId, name: $name, summary: $summary, status: $status, metadata: $metadata, deletedAt: $deletedAt, archivedAt: $archivedAt, lastActivityAt: $lastActivityAt, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -821,7 +825,7 @@ abstract mixin class _$ProjectDataCopyWith<$Res> implements $ProjectDataCopyWith
   factory _$ProjectDataCopyWith(_ProjectData value, $Res Function(_ProjectData) _then) = __$ProjectDataCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'owner_id') String ownerId, String name, String? summary, String status, Map<String, dynamic>? metadata,@JsonKey(name: 'deleted_at') DateTime? deletedAt,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
+ String id,@JsonKey(name: 'owner_id') String ownerId, String name, String? summary, String status, Map<String, dynamic>? metadata,@JsonKey(name: 'deleted_at') DateTime? deletedAt,@JsonKey(name: 'archived_at') DateTime? archivedAt,@JsonKey(name: 'last_activity_at') DateTime? lastActivityAt,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
 });
 
 
@@ -838,7 +842,7 @@ class __$ProjectDataCopyWithImpl<$Res>
 
 /// Create a copy of ProjectData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? summary = freezed,Object? status = null,Object? metadata = freezed,Object? deletedAt = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ownerId = null,Object? name = null,Object? summary = freezed,Object? status = null,Object? metadata = freezed,Object? deletedAt = freezed,Object? archivedAt = freezed,Object? lastActivityAt = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_ProjectData(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
@@ -847,6 +851,8 @@ as String,summary: freezed == summary ? _self.summary : summary // ignore: cast_
 as String?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,metadata: freezed == metadata ? _self._metadata : metadata // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,deletedAt: freezed == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,archivedAt: freezed == archivedAt ? _self.archivedAt : archivedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,lastActivityAt: freezed == lastActivityAt ? _self.lastActivityAt : lastActivityAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,

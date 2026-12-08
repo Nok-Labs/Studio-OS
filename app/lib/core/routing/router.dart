@@ -9,6 +9,7 @@ import 'package:studio_os/features/auth/ui/reset_password/forgot_password_screen
 import 'package:studio_os/features/auth/ui/reset_password/reset_password_screen.dart';
 import 'package:studio_os/features/auth/ui/verify/verify_screen.dart';
 import 'package:studio_os/features/dashboard/ui/dashboard_screen.dart';
+import 'package:studio_os/features/dashboard/ui/my_tasks_screen.dart';
 import 'package:studio_os/features/projects/ui/project_shell.dart';
 import 'package:studio_os/features/projects/ui/tabs/overview_tab.dart';
 import 'package:studio_os/features/projects/ui/tabs/settings_tab.dart';
@@ -127,6 +128,12 @@ GoRouter router(Ref ref) {
       GoRoute(
         path: '/dashboard',
         name: 'dashboard',
+        builder: (context, state) => const MyTasksScreen(),
+      ),
+
+      GoRoute(
+        path: '/projects',
+        name: 'projects',
         builder: (context, state) => const DashboardScreen(),
       ),
 

@@ -19,11 +19,13 @@ class AppHeader extends ConsumerWidget {
     required this.size,
     required this.insets,
     this.search,
+    this.onMenu,
   });
 
   final WindowSize size;
   final Insets insets;
   final Widget? search;
+  final VoidCallback? onMenu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,6 +46,12 @@ class AppHeader extends ConsumerWidget {
         padding: EdgeInsets.symmetric(horizontal: insets.page),
         child: Row(
           children: [
+            if (onMenu != null)
+              IconButton(
+                tooltip: 'Open navigation',
+                onPressed: onMenu,
+                icon: const Icon(LucideIcons.menu, size: UIConstants.iconMd),
+              ),
             Semantics(
               button: true,
               label: 'Studio OS home',

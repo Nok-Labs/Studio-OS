@@ -39,6 +39,8 @@ abstract class ProjectData with _$ProjectData {
     required String status,
     Map<String, dynamic>? metadata,
     @JsonKey(name: 'deleted_at') DateTime? deletedAt,
+    @JsonKey(name: 'archived_at') DateTime? archivedAt,
+    @JsonKey(name: 'last_activity_at') DateTime? lastActivityAt,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
   }) = _ProjectData;

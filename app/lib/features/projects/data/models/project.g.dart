@@ -35,6 +35,12 @@ _ProjectData _$ProjectDataFromJson(Map<String, dynamic> json) => _ProjectData(
   deletedAt: json['deleted_at'] == null
       ? null
       : DateTime.parse(json['deleted_at'] as String),
+  archivedAt: json['archived_at'] == null
+      ? null
+      : DateTime.parse(json['archived_at'] as String),
+  lastActivityAt: json['last_activity_at'] == null
+      ? null
+      : DateTime.parse(json['last_activity_at'] as String),
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: DateTime.parse(json['updated_at'] as String),
 );
@@ -48,6 +54,8 @@ Map<String, dynamic> _$ProjectDataToJson(_ProjectData instance) =>
       'status': instance.status,
       'metadata': instance.metadata,
       'deleted_at': instance.deletedAt?.toIso8601String(),
+      'archived_at': instance.archivedAt?.toIso8601String(),
+      'last_activity_at': instance.lastActivityAt?.toIso8601String(),
       'created_at': instance.createdAt.toIso8601String(),
       'updated_at': instance.updatedAt.toIso8601String(),
     };

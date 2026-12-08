@@ -28,9 +28,9 @@ class DashboardSearchQuery extends _$DashboardSearchQuery {
   void setQuery(String query) => state = query;
 }
 
-/// Filters [projectsProvider] by status and search query, then splits into
-/// Recents (updated within 7 days, capped at 3, falling back to the 3 most
-/// recent) and Older.
+/// Filters [projectsProvider] by status and search query, drops archived
+/// projects, then splits into Recents (activity within 7 days, capped at 3,
+/// falling back to the 3 most recent) and Older.
 @riverpod
 AsyncValue<DashboardProjectsView> filteredProjects(Ref ref) {
   final projectsAsync = ref.watch(projectsProvider);
@@ -65,17 +65,20 @@ AsyncValue<DashboardProjectsView> filteredProjects(Ref ref) {
               )
               .toList();
 
+    final live = filtered.where((p) => p.archivedAt == null).toList();
     final cutoff = DateTime.now().subtract(const Duration(days: 7));
-    var recents = filtered.where((p) => p.updatedAt.isAfter(cutoff)).toList();
+    var recents = live
+        .where((p) => (p.lastActivityAt ?? p.updatedAt).isAfter(cutoff))
+        .toList();
     if (recents.isEmpty) {
-      recents = filtered.take(3).toList();
+      recents = live.take(3).toList();
     } else if (recents.length > 3) {
       recents = recents.take(3).toList();
     }
 
     final recentIds = recents.map((p) => p.id).toSet();
-    final older = filtered.where((p) => !recentIds.contains(p.id)).toList();
+    final older = live.where((p) => !recentIds.contains(p.id)).toList();
 
-    return (recents: recents, older: older, hasAny: true);
+    return (recents: recents, older: older, hasAny: live.isNotEmpty);
   });
 }

@@ -6,7 +6,7 @@ import 'package:studio_os/features/dashboard/ui/controller/dashboard_controller.
 
 /// Narrows the visible projects by status and optionally hosts page-level actions.
 ///
-/// Defaults to [ProjectFilter.all] so newly created drafts are visible.
+/// Defaults to [ProjectFilter.all] so newly created active projects are visible.
 class ProjectsFilterBar extends StatelessWidget {
   const ProjectsFilterBar({
     super.key,
