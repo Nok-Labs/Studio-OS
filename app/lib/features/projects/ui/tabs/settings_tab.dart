@@ -34,7 +34,14 @@ class ProjectSettingsTab extends ConsumerWidget {
         project != null && profile != null && project.ownerId == profile.id;
 
     if (project == null) {
-      return const Center(child: CircularProgressIndicator());
+      if (projectsAsync.isLoading) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      return ErrorState(
+        title: 'Project not found',
+        message: 'This project may have been archived or deleted.',
+        onRetry: () => ref.invalidate(projectsProvider),
+      );
     }
 
     return ListView(
