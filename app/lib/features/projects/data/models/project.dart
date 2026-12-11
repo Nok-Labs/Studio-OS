@@ -28,7 +28,8 @@ abstract class ProjectListResponse with _$ProjectListResponse {
 
 /// A project as the API returns it. ownerId is the creator (there is no
 /// member row for the owner). summary is nullable: it may simply be unset,
-/// and setSummary("") clears it rather than hiding it.
+/// and setSummary("") clears it rather than hiding it. memberCount includes
+/// the owner, so it is never 0.
 @freezed
 abstract class ProjectData with _$ProjectData {
   const factory ProjectData({
@@ -38,6 +39,8 @@ abstract class ProjectData with _$ProjectData {
     String? summary,
     required String status,
     Map<String, dynamic>? metadata,
+    @JsonKey(name: 'open_task_count') @Default(0) int openTaskCount,
+    @JsonKey(name: 'member_count') @Default(1) int memberCount,
     @JsonKey(name: 'deleted_at') DateTime? deletedAt,
     @JsonKey(name: 'archived_at') DateTime? archivedAt,
     @JsonKey(name: 'last_activity_at') DateTime? lastActivityAt,

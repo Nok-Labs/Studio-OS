@@ -37,9 +37,16 @@ class ProjectRemote {
   }
 
   /// Projects the caller owns or was added to; deleted ones never appear.
-  Future<Either<Failure, ProjectListResponse>> listProjects() async {
+  /// Ordered by most recent activity, optionally capped with [limit].
+  Future<Either<Failure, ProjectListResponse>> listProjects({
+    String? sort,
+    int? limit,
+  }) async {
     try {
-      final response = await _dio.get('/v1/projects');
+      final response = await _dio.get(
+        '/v1/projects',
+        queryParameters: {'sort': ?sort, 'limit': ?limit},
+      );
       return Right(ProjectListResponse.fromJson(response.data));
     } on DioException catch (e) {
       return Left(mapDioException(e));
@@ -210,9 +217,17 @@ class ProjectRemote {
   }
 
   /// The login board: every task assigned to the caller across all projects.
-  Future<Either<Failure, TaskListResponse>> listMyTasks() async {
+  /// [due] is a comma-separated bucket list (overdue, today, this_week,
+  /// later); [limit] caps the returned rows.
+  Future<Either<Failure, TaskListResponse>> listMyTasks({
+    String? due,
+    int? limit,
+  }) async {
     try {
-      final response = await _dio.get('/v1/tasks/me');
+      final response = await _dio.get(
+        '/v1/tasks/me',
+        queryParameters: {'due': ?due, 'limit': ?limit},
+      );
       return Right(TaskListResponse.fromJson(response.data));
     } on DioException catch (e) {
       return Left(mapDioException(e));
