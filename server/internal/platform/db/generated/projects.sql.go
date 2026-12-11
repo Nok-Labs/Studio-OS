@@ -74,6 +74,78 @@ func (q *Queries) ArchiveProject(ctx context.Context, arg ArchiveProjectParams) 
 	return i, err
 }
 
+const countOpenTasksForProjects = `-- name: CountOpenTasksForProjects :many
+SELECT project_id, COUNT(*)::bigint AS open_task_count
+FROM tasks
+WHERE status <> 'done'
+  AND project_id = ANY($1::uuid[])
+GROUP BY project_id
+`
+
+type CountOpenTasksForProjectsRow struct {
+	ProjectID     uuid.UUID `json:"project_id"`
+	OpenTaskCount int64     `json:"open_task_count"`
+}
+
+// Open-task counts for a set of projects in one round trip. Used by the
+// project list, which shows a count on every card instead of per-card queries.
+func (q *Queries) CountOpenTasksForProjects(ctx context.Context, projectIds []uuid.UUID) ([]CountOpenTasksForProjectsRow, error) {
+	rows, err := q.db.Query(ctx, countOpenTasksForProjects, projectIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []CountOpenTasksForProjectsRow{}
+	for rows.Next() {
+		var i CountOpenTasksForProjectsRow
+		if err := rows.Scan(&i.ProjectID, &i.OpenTaskCount); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const countProjectMembersForProjects = `-- name: CountProjectMembersForProjects :many
+SELECT
+  p.id AS project_id,
+  (COUNT(pm.id) FILTER (WHERE pm.user_id <> p.owner_id) + 1)::bigint AS member_count
+FROM projects p
+LEFT JOIN project_members pm ON pm.project_id = p.id
+WHERE p.id = ANY($1::uuid[])
+GROUP BY p.id, p.owner_id
+`
+
+type CountProjectMembersForProjectsRow struct {
+	ProjectID   uuid.UUID `json:"project_id"`
+	MemberCount int64     `json:"member_count"`
+}
+
+// Team size for a set of projects in one round trip. The owner has no
+// membership row, so add one; the filter ignores any stray owner row.
+func (q *Queries) CountProjectMembersForProjects(ctx context.Context, projectIds []uuid.UUID) ([]CountProjectMembersForProjectsRow, error) {
+	rows, err := q.db.Query(ctx, countProjectMembersForProjects, projectIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []CountProjectMembersForProjectsRow{}
+	for rows.Next() {
+		var i CountProjectMembersForProjectsRow
+		if err := rows.Scan(&i.ProjectID, &i.MemberCount); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const createProject = `-- name: CreateProject :one
 
 INSERT INTO projects (owner_id, name, summary)

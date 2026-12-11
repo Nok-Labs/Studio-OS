@@ -56,7 +56,7 @@ final class SessionControllerProvider
   }
 }
 
-String _$sessionControllerHash() => r'86a1fd40717d518760dc456bf8554c5cd9ce4a63';
+String _$sessionControllerHash() => r'68eed256c88c7a19bddda131e50938f6282e65ab';
 
 /// Owns the end of a session.
 ///

@@ -18,6 +18,12 @@ type Querier interface {
 	AddProjectMember(ctx context.Context, arg AddProjectMemberParams) (ProjectMember, error)
 	ArchiveProject(ctx context.Context, arg ArchiveProjectParams) (Project, error)
 	CheckUsernameExists(ctx context.Context, username pgtype.Text) (bool, error)
+	// Open-task counts for a set of projects in one round trip. Used by the
+	// project list, which shows a count on every card instead of per-card queries.
+	CountOpenTasksForProjects(ctx context.Context, projectIds []uuid.UUID) ([]CountOpenTasksForProjectsRow, error)
+	// Team size for a set of projects in one round trip. The owner has no
+	// membership row, so add one; the filter ignores any stray owner row.
+	CountProjectMembersForProjects(ctx context.Context, projectIds []uuid.UUID) ([]CountProjectMembersForProjectsRow, error)
 	CreateOAuthConnection(ctx context.Context, arg CreateOAuthConnectionParams) (OauthConnection, error)
 	// ===================================
 	// OTP

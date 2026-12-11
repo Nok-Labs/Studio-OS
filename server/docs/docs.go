@@ -437,7 +437,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Projects the caller owns or was added to, deleted ones hidden.",
+                "description": "Projects the caller owns or was added to, deleted ones hidden.\nOrdered by last activity. Supports sort=last_activity_at and\nlimit. Each project carries its open-task count.",
                 "produces": [
                     "application/json"
                 ],
@@ -445,6 +445,20 @@ const docTemplate = `{
                     "projects"
                 ],
                 "summary": "List my projects",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "last_activity_at",
+                        "name": "sort",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "1-100",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -790,7 +804,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "The login-time board: tasks assigned to the caller across all\nlive projects.",
+                "description": "The login-time board: tasks assigned to the caller across all\nlive projects. Optional due buckets (overdue, today,\nthis_week, later) and limit narrow the list; due-filtered\nresults exclude completed tasks and order by due date.",
                 "produces": [
                     "application/json"
                 ],
@@ -798,6 +812,20 @@ const docTemplate = `{
                     "tasks"
                 ],
                 "summary": "List the caller's assigned tasks",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "overdue,today,this_week,later",
+                        "name": "due",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "1-100",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1284,11 +1312,17 @@ const docTemplate = `{
                 "last_activity_at": {
                     "type": "string"
                 },
+                "member_count": {
+                    "type": "integer"
+                },
                 "metadata": {
                     "type": "object"
                 },
                 "name": {
                     "type": "string"
+                },
+                "open_task_count": {
+                    "type": "integer"
                 },
                 "owner_id": {
                     "type": "string"
