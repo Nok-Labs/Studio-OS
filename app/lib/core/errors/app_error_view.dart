@@ -116,6 +116,21 @@ class AppErrorView {
           title: 'Can’t assign that person',
           description: 'Tasks can only be assigned to people on the project.',
         );
+      case 'invalid_due_filter':
+        return const AppErrorView(
+          title: 'Unsupported date filter',
+          description: 'Due filters can be overdue, today, this week or later.',
+        );
+      case 'invalid_limit':
+        return const AppErrorView(
+          title: 'Invalid list size',
+          description: 'The list limit must be between 1 and 100.',
+        );
+      case 'invalid_sort':
+        return const AppErrorView(
+          title: 'Unsupported sort',
+          description: 'Projects can be sorted by last activity only.',
+        );
       case 'invalid_project_name':
         return const AppErrorView(
           title: 'Invalid project name',
