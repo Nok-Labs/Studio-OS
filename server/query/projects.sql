@@ -173,6 +173,26 @@ WHERE t.assignee_id = $1
     )
   );
 
+-- name: CountOpenTasksForProjects :many
+-- Open-task counts for a set of projects in one round trip. Used by the
+-- project list, which shows a count on every card instead of per-card queries.
+SELECT project_id, COUNT(*)::bigint AS open_task_count
+FROM tasks
+WHERE status <> 'done'
+  AND project_id = ANY(sqlc.arg('project_ids')::uuid[])
+GROUP BY project_id;
+
+-- name: CountProjectMembersForProjects :many
+-- Team size for a set of projects in one round trip. The owner has no
+-- membership row, so add one; the filter ignores any stray owner row.
+SELECT
+  p.id AS project_id,
+  (COUNT(pm.id) FILTER (WHERE pm.user_id <> p.owner_id) + 1)::bigint AS member_count
+FROM projects p
+LEFT JOIN project_members pm ON pm.project_id = p.id
+WHERE p.id = ANY(sqlc.arg('project_ids')::uuid[])
+GROUP BY p.id, p.owner_id;
+
 -- name: UpdateTask :one
 -- Partial update: NULLs for a field leave it unchanged.
 UPDATE tasks SET

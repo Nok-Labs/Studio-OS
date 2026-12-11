@@ -84,6 +84,14 @@ type ProjectRepository interface {
 	// to the user in projects that are not soft-deleted.
 	ListTasksByAssignee(ctx context.Context, userID uuid.UUID) ([]db.Task, error)
 
+	// CountOpenTasksForProjects returns non-done task counts keyed by project
+	// in one query. Projects with no open tasks are absent from the map.
+	CountOpenTasksForProjects(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error)
+
+	// CountProjectMembersForProjects returns team sizes keyed by project,
+	// including the owner, in one query.
+	CountProjectMembersForProjects(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error)
+
 	// UpdateTask applies a partial update. Field semantics:
 	//   - title, description, area: nil = unchanged
 	//   - tags: nil = unchanged, non-nil slice = replace ([] clears)
@@ -326,6 +334,30 @@ func (repo *projectRepositoryImpl) ListTasksByProject(ctx context.Context, proje
 func (repo *projectRepositoryImpl) ListTasksByAssignee(ctx context.Context, userID uuid.UUID) ([]db.Task, error) {
 	tasks, err := repo.queries.ListTasksByAssignee(ctx, &userID)
 	return tasks, wrap(err)
+}
+
+func (repo *projectRepositoryImpl) CountOpenTasksForProjects(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error) {
+	rows, err := repo.queries.CountOpenTasksForProjects(ctx, projectIDs)
+	if err != nil {
+		return nil, wrap(err)
+	}
+	counts := make(map[uuid.UUID]int, len(rows))
+	for _, row := range rows {
+		counts[row.ProjectID] = int(row.OpenTaskCount)
+	}
+	return counts, nil
+}
+
+func (repo *projectRepositoryImpl) CountProjectMembersForProjects(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error) {
+	rows, err := repo.queries.CountProjectMembersForProjects(ctx, projectIDs)
+	if err != nil {
+		return nil, wrap(err)
+	}
+	counts := make(map[uuid.UUID]int, len(rows))
+	for _, row := range rows {
+		counts[row.ProjectID] = int(row.MemberCount)
+	}
+	return counts, nil
 }
 
 func (repo *projectRepositoryImpl) UpdateTask(ctx context.Context, id uuid.UUID, title, description, area *string, tags []string) (db.Task, error) {

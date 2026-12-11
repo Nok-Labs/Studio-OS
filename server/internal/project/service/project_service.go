@@ -2,9 +2,11 @@ package service
 
 import (
 	"context"
+	"sort"
 
 	"github.com/google/uuid"
 
+	db "server/internal/platform/db/generated"
 	"server/internal/project/model"
 	"server/internal/project/projecterr"
 	prepo "server/internal/project/repository"
@@ -37,20 +39,42 @@ func (service *ProjectService) GetProject(ctx context.Context, userID, projectID
 	if err != nil {
 		return model.Project{}, err
 	}
-	return toModelProject(project), nil
+	return service.withMemberCount(ctx, project)
 }
 
 // ListProjects returns every project the caller owns or is a member of, with
-// deleted ones filtered out by the query.
+// deleted ones filtered out by the query. Projects are ordered by most recent
+// activity, the same clock the rail uses, and carry their open-task count.
 func (service *ProjectService) ListProjects(ctx context.Context, userID uuid.UUID) ([]model.Project, error) {
 	projects, err := service.repo.ListProjectsForUser(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 	out := make([]model.Project, 0, len(projects))
-	for _, project := range projects {
-		out = append(out, toModelProject(project))
+	if len(projects) > 0 {
+		ids := make([]uuid.UUID, 0, len(projects))
+		for _, project := range projects {
+			ids = append(ids, project.ID)
+		}
+		counts, err := service.repo.CountOpenTasksForProjects(ctx, ids)
+		if err != nil {
+			return nil, err
+		}
+		memberCounts, err := service.repo.CountProjectMembersForProjects(ctx, ids)
+		if err != nil {
+			return nil, err
+		}
+		for _, project := range projects {
+			mapped := toModelProject(project)
+			mapped.OpenTaskCount = counts[project.ID]
+			mapped.MemberCount = max(1, memberCounts[project.ID])
+			out = append(out, mapped)
+		}
 	}
+
+	sort.SliceStable(out, func(i, j int) bool {
+		return out[i].LastActivityAt.After(out[j].LastActivityAt)
+	})
 	return out, nil
 }
 
@@ -77,7 +101,7 @@ func (service *ProjectService) UpdateProject(ctx context.Context, userID, projec
 	if err != nil {
 		return model.Project{}, err
 	}
-	return toModelProject(updated), nil
+	return service.withMemberCount(ctx, updated)
 }
 
 // ListArchivedProjects returns the owner's archived, non-deleted projects.
@@ -87,8 +111,22 @@ func (service *ProjectService) ListArchivedProjects(ctx context.Context, userID 
 		return nil, err
 	}
 	out := make([]model.Project, 0, len(projects))
+	if len(projects) == 0 {
+		return out, nil
+	}
+
+	ids := make([]uuid.UUID, 0, len(projects))
 	for _, project := range projects {
-		out = append(out, toModelProject(project))
+		ids = append(ids, project.ID)
+	}
+	memberCounts, err := service.repo.CountProjectMembersForProjects(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	for _, project := range projects {
+		mapped := toModelProject(project)
+		mapped.MemberCount = max(1, memberCounts[project.ID])
+		out = append(out, mapped)
 	}
 	return out, nil
 }
@@ -102,7 +140,7 @@ func (service *ProjectService) ArchiveProject(ctx context.Context, userID, proje
 	if err != nil {
 		return model.Project{}, err
 	}
-	return toModelProject(project), nil
+	return service.withMemberCount(ctx, project)
 }
 
 // RestoreProject returns an archived project to the live lists. Owner-only.
@@ -114,7 +152,7 @@ func (service *ProjectService) RestoreProject(ctx context.Context, userID, proje
 	if err != nil {
 		return model.Project{}, err
 	}
-	return toModelProject(project), nil
+	return service.withMemberCount(ctx, project)
 }
 
 // DeleteProject soft-deletes a project. Owner-only. Tasks and members are
@@ -125,4 +163,16 @@ func (service *ProjectService) DeleteProject(ctx context.Context, userID, projec
 		return err
 	}
 	return service.repo.SoftDeleteProject(ctx, project.ID)
+}
+
+// withMemberCount adds the owner-inclusive team size to one project. A live
+// project always has at least its owner, so the floor is 1.
+func (service *ProjectService) withMemberCount(ctx context.Context, project db.Project) (model.Project, error) {
+	counts, err := service.repo.CountProjectMembersForProjects(ctx, []uuid.UUID{project.ID})
+	if err != nil {
+		return model.Project{}, err
+	}
+	mapped := toModelProject(project)
+	mapped.MemberCount = max(1, counts[project.ID])
+	return mapped, nil
 }

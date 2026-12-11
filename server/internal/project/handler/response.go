@@ -22,6 +22,8 @@ type ProjectResponse struct {
 	Summary        *string         `json:"summary"`
 	Status         string          `json:"status"`
 	Metadata       json.RawMessage `json:"metadata" swaggertype:"object"`
+	OpenTaskCount  int             `json:"open_task_count"`
+	MemberCount    int             `json:"member_count"`
 	DeletedAt      *time.Time      `json:"deleted_at,omitempty"`
 	ArchivedAt     *time.Time      `json:"archived_at,omitempty"`
 	LastActivityAt time.Time       `json:"last_activity_at"`
@@ -100,6 +102,8 @@ func toProjectResponse(project model.Project) ProjectResponse {
 		Summary:        project.Summary,
 		Status:         project.Status,
 		Metadata:       metadata,
+		OpenTaskCount:  project.OpenTaskCount,
+		MemberCount:    project.MemberCount,
 		DeletedAt:      project.DeletedAt,
 		ArchivedAt:     project.ArchivedAt,
 		LastActivityAt: project.LastActivityAt,
