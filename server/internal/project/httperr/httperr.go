@@ -47,6 +47,12 @@ func Classify(err error) (status int, code, message string) {
 		return http.StatusBadRequest, "too_many_tags", "A task can have at most 20 tags."
 	case errors.Is(err, perr.ErrAssigneeNotMember):
 		return http.StatusBadRequest, "assignee_not_member", "Assignee must be a member of the project."
+	case errors.Is(err, perr.ErrInvalidDueFilter):
+		return http.StatusBadRequest, "invalid_due_filter", "Due must be one or more of: overdue, today, this_week, later."
+	case errors.Is(err, perr.ErrInvalidLimit):
+		return http.StatusBadRequest, "invalid_limit", "Limit must be a number between 1 and 100."
+	case errors.Is(err, perr.ErrInvalidSort):
+		return http.StatusBadRequest, "invalid_sort", "Sort must be last_activity_at."
 
 	// 404 — not found, or deliberately invisible to the caller.
 	case errors.Is(err, perr.ErrProjectNotFound), errors.Is(err, perr.ErrNoProjectAccess):

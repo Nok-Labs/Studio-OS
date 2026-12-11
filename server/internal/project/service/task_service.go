@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"sort"
 	"time"
 
 	"github.com/google/uuid"
@@ -151,19 +152,81 @@ func (service *TaskService) ListForProject(ctx context.Context, userID, projectI
 }
 
 // ListMine returns the caller's assigned tasks across all live projects — the
-// login-time board. Known MVP edge: tasks stay visible for a member who was
-// removed from the project until they are reassigned.
-func (service *TaskService) ListMine(ctx context.Context, userID uuid.UUID) ([]model.Task, error) {
+// login-time board. due is an optional comma-separated bucket list (overdue,
+// today, this_week, later); an empty list returns everything. Buckets are
+// resolved against the server's local calendar day and exclude completed
+// tasks; the result is ordered by due date, nearest first.
+//
+// Known MVP edge: tasks stay visible for a member who was removed from the
+// project until they are reassigned.
+func (service *TaskService) ListMine(ctx context.Context, userID uuid.UUID, due []string) ([]model.Task, error) {
 	tasks, err := service.repo.ListTasksByAssignee(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 
+	now := time.Now()
 	out := make([]model.Task, 0, len(tasks))
 	for _, task := range tasks {
+		if !matchesDue(task.DueDate, task.Status, due, now) {
+			continue
+		}
 		out = append(out, toModelTask(task))
 	}
+
+	sort.SliceStable(out, func(i, j int) bool {
+		left, right := out[i].DueDate, out[j].DueDate
+		if left == nil {
+			return false
+		}
+		if right == nil {
+			return true
+		}
+		return left.Before(*right)
+	})
 	return out, nil
+}
+
+// matchesDue reports whether a task belongs to any requested due bucket.
+// Without a filter every task matches (including done tasks and undated ones).
+// With a filter, done and undated tasks never match.
+func matchesDue(dueDate *time.Time, status string, due []string, now time.Time) bool {
+	if len(due) == 0 {
+		return true
+	}
+	if status == "done" || dueDate == nil {
+		return false
+	}
+
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	tomorrow := today.AddDate(0, 0, 1)
+	// Monday of the current week; nextWeek is the first day of the next one.
+	weekOffset := (int(now.Weekday()) + 6) % 7
+	nextWeek := today.AddDate(0, 0, 7-weekOffset)
+
+	for _, bucket := range due {
+		switch bucket {
+		case "overdue":
+			if dueDate.Before(today) {
+				return true
+			}
+		case "today":
+			if !dueDate.Before(today) && dueDate.Before(tomorrow) {
+				return true
+			}
+		case "this_week":
+			if !dueDate.Before(tomorrow) && dueDate.Before(nextWeek) {
+				return true
+			}
+		case "later":
+			// "In flight" is deliberately bounded to the next 30 days; a task
+			// due next quarter is not something Home should surface yet.
+			if !dueDate.Before(nextWeek) && dueDate.Before(today.AddDate(0, 0, 30)) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Update applies a partial task update. Tags: nil = unchanged, non-nil =
