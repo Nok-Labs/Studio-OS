@@ -64,6 +64,8 @@ type mockProjectRepo struct {
 	getTaskByIDFn          func(ctx context.Context, id uuid.UUID) (db.Task, error)
 	listTasksByProjectFn   func(ctx context.Context, projectID uuid.UUID) ([]db.Task, error)
 	listTasksByAssigneeFn  func(ctx context.Context, userID uuid.UUID) ([]db.Task, error)
+	countOpenTasksFn       func(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error)
+	countProjectMembersFn  func(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error)
 	updateTaskFn           func(ctx context.Context, id uuid.UUID, title, description, area *string, tags []string) (db.Task, error)
 	updateTaskStatusFn     func(ctx context.Context, id uuid.UUID, status string) (db.Task, error)
 	setTaskAssigneeFn      func(ctx context.Context, id uuid.UUID, assigneeID *uuid.UUID) (db.Task, error)
@@ -220,6 +222,22 @@ func (mock *mockProjectRepo) ListTasksByAssignee(ctx context.Context, userID uui
 	return nil, nil
 }
 
+func (mock *mockProjectRepo) CountOpenTasksForProjects(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error) {
+	if mock.countOpenTasksFn != nil {
+		return mock.countOpenTasksFn(ctx, projectIDs)
+	}
+	mock.notSet("CountOpenTasksForProjects")
+	return nil, nil
+}
+
+func (mock *mockProjectRepo) CountProjectMembersForProjects(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error) {
+	if mock.countProjectMembersFn != nil {
+		return mock.countProjectMembersFn(ctx, projectIDs)
+	}
+	mock.notSet("CountProjectMembersForProjects")
+	return nil, nil
+}
+
 func (mock *mockProjectRepo) UpdateTask(ctx context.Context, id uuid.UUID, title, description, area *string, tags []string) (db.Task, error) {
 	if mock.updateTaskFn != nil {
 		return mock.updateTaskFn(ctx, id, title, description, area, tags)
@@ -309,6 +327,9 @@ func liveProjectRepo() *mockProjectRepo {
 			}
 			return db.ProjectMember{}, prepo.ErrNotFound
 		},
+		countProjectMembersFn: func(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error) {
+			return map[uuid.UUID]int{fixtureProject.ID: 1}, nil
+		},
 	}
 	repo.withTxFn = func(ctx context.Context, fn func(prepo.ProjectRepository) error) error {
 		return fn(repo)
@@ -362,8 +383,12 @@ func TestProjectVisibilityMatrix(t *testing.T) {
 	ctx := context.Background()
 	svc := newXServices(liveProjectRepo(), &mockUserLookup{})
 
-	if _, err := svc.Project.GetProject(ctx, fixtureOwnerID, fixtureProject.ID); err != nil {
+	ownerView, err := svc.Project.GetProject(ctx, fixtureOwnerID, fixtureProject.ID)
+	if err != nil {
 		t.Fatalf("owner GetProject() = %v, want nil", err)
+	}
+	if ownerView.MemberCount != 1 {
+		t.Fatalf("owner GetProject() member count = %d, want 1", ownerView.MemberCount)
 	}
 	if _, err := svc.Project.GetProject(ctx, fixtureMemberID, fixtureProject.ID); err != nil {
 		t.Fatalf("member GetProject() = %v, want nil", err)
