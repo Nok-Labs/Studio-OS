@@ -6,6 +6,8 @@ package handler
 import (
 	"errors"
 	"net/http"
+	"strconv"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -13,6 +15,7 @@ import (
 	"server/internal/platform/apiresponse"
 	phttperr "server/internal/project/httperr"
 	"server/internal/project/model"
+	perr "server/internal/project/projecterr"
 	"server/internal/project/service"
 
 	"github.com/labstack/echo/v4"
@@ -49,6 +52,49 @@ func pathID(c echo.Context, name string) (uuid.UUID, error) {
 	return id, nil
 }
 
+// parseLimit reads the optional list cap. Empty means no cap.
+func parseLimit(c echo.Context) (int, error) {
+	raw := c.QueryParam("limit")
+	if raw == "" {
+		return 0, nil
+	}
+	limit, err := strconv.Atoi(raw)
+	if err != nil || limit < 1 || limit > 100 {
+		return 0, perr.ErrInvalidLimit
+	}
+	return limit, nil
+}
+
+// parseDue reads the optional comma-separated due buckets.
+func parseDue(c echo.Context) ([]string, error) {
+	raw := c.QueryParam("due")
+	if raw == "" {
+		return nil, nil
+	}
+
+	parts := strings.Split(raw, ",")
+	due := make([]string, 0, len(parts))
+	for _, part := range parts {
+		bucket := strings.TrimSpace(part)
+		switch bucket {
+		case "overdue", "today", "this_week", "later":
+			due = append(due, bucket)
+		default:
+			return nil, perr.ErrInvalidDueFilter
+		}
+	}
+	return due, nil
+}
+
+// validateSort accepts the only supported project sort.
+func validateSort(c echo.Context) error {
+	sort := c.QueryParam("sort")
+	if sort == "" || sort == "last_activity_at" {
+		return nil
+	}
+	return perr.ErrInvalidSort
+}
+
 // ===================================
 // PROJECTS
 // ===================================
@@ -82,15 +128,30 @@ func (h *ProjectHandler) CreateProject(c echo.Context) error {
 // ListProjects godoc
 // @Summary      List my projects
 // @Description  Projects the caller owns or was added to, deleted ones hidden.
+// @Description  Ordered by last activity. Supports sort=last_activity_at and
+// @Description  limit. Each project carries its open-task count.
 // @Tags         projects
 // @Produce      json
 // @Security     BearerAuth
+// @Param        sort   query  string  false  "last_activity_at"
+// @Param        limit  query  int     false  "1-100"
 // @Success      200 {object} ProjectListEnvelope
 // @Router       /v1/projects [get]
 func (h *ProjectHandler) ListProjects(c echo.Context) error {
+	if err := validateSort(c); err != nil {
+		return phttperr.Fail(c, err)
+	}
+	limit, err := parseLimit(c)
+	if err != nil {
+		return phttperr.Fail(c, err)
+	}
+
 	projects, err := h.svc.Project.ListProjects(c.Request().Context(), middleware.GetUserID(c))
 	if err != nil {
 		return phttperr.Fail(c, err)
+	}
+	if limit > 0 && len(projects) > limit {
+		projects = projects[:limit]
 	}
 	return c.JSON(http.StatusOK, ProjectListEnvelope{Data: projectListResponse(projects)})
 }
@@ -167,6 +228,61 @@ func (h *ProjectHandler) DeleteProject(c echo.Context) error {
 		return phttperr.Fail(c, err)
 	}
 	return c.NoContent(http.StatusNoContent)
+}
+
+// ListArchivedProjects godoc
+// @Summary      List archived projects (owner-only)
+// @Tags         projects
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200 {object} ProjectListEnvelope
+// @Router       /v1/projects/archived [get]
+func (h *ProjectHandler) ListArchivedProjects(c echo.Context) error {
+	projects, err := h.svc.Project.ListArchivedProjects(c.Request().Context(), middleware.GetUserID(c))
+	if err != nil {
+		return phttperr.Fail(c, err)
+	}
+	return c.JSON(http.StatusOK, ProjectListEnvelope{Data: projectListResponse(projects)})
+}
+
+// ArchiveProject godoc
+// @Summary      Archive a project (owner-only)
+// @Tags         projects
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200 {object} ProjectEnvelope
+// @Failure      404 {object} apiresponse.ErrorEnvelope "project_not_found"
+// @Router       /v1/projects/{id}/archive [post]
+func (h *ProjectHandler) ArchiveProject(c echo.Context) error {
+	id, err := pathID(c, "id")
+	if err != nil {
+		return err
+	}
+	project, err := h.svc.Project.ArchiveProject(c.Request().Context(), middleware.GetUserID(c), id)
+	if err != nil {
+		return phttperr.Fail(c, err)
+	}
+	return c.JSON(http.StatusOK, ProjectEnvelope{Data: toProjectResponse(project)})
+}
+
+// RestoreProject godoc
+// @Summary      Restore an archived project (owner-only)
+// @Tags         projects
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200 {object} ProjectEnvelope
+// @Failure      404 {object} apiresponse.ErrorEnvelope "project_not_found"
+// @Router       /v1/projects/{id}/restore [post]
+func (h *ProjectHandler) RestoreProject(c echo.Context) error {
+	id, err := pathID(c, "id")
+	if err != nil {
+		return err
+	}
+	project, err := h.svc.Project.RestoreProject(c.Request().Context(), middleware.GetUserID(c), id)
+	if err != nil {
+		return phttperr.Fail(c, err)
+	}
+	return c.JSON(http.StatusOK, ProjectEnvelope{Data: toProjectResponse(project)})
 }
 
 // ===================================
@@ -324,16 +440,32 @@ func (h *ProjectHandler) GetTask(c echo.Context) error {
 // ListMyTasks godoc
 // @Summary      List the caller's assigned tasks
 // @Description  The login-time board: tasks assigned to the caller across all
-// @Description  live projects.
+// @Description  live projects. Optional due buckets (overdue, today,
+// @Description  this_week, later) and limit narrow the list; due-filtered
+// @Description  results exclude completed tasks and order by due date.
 // @Tags         tasks
 // @Produce      json
 // @Security     BearerAuth
+// @Param        due    query  string  false  "overdue,today,this_week,later"
+// @Param        limit  query  int     false  "1-100"
 // @Success      200 {object} TaskListEnvelope
 // @Router       /v1/tasks/me [get]
 func (h *ProjectHandler) ListMyTasks(c echo.Context) error {
-	tasks, err := h.svc.Tasks.ListMine(c.Request().Context(), middleware.GetUserID(c))
+	due, err := parseDue(c)
 	if err != nil {
 		return phttperr.Fail(c, err)
+	}
+	limit, err := parseLimit(c)
+	if err != nil {
+		return phttperr.Fail(c, err)
+	}
+
+	tasks, err := h.svc.Tasks.ListMine(c.Request().Context(), middleware.GetUserID(c), due)
+	if err != nil {
+		return phttperr.Fail(c, err)
+	}
+	if limit > 0 && len(tasks) > limit {
+		tasks = tasks[:limit]
 	}
 	return c.JSON(http.StatusOK, TaskListEnvelope{Data: taskListResponse(tasks)})
 }

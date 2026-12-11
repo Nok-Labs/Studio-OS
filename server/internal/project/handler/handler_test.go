@@ -8,12 +8,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/uuid"
-	"github.com/labstack/echo/v4"
 	"server/internal/platform/apiresponse"
 	db "server/internal/platform/db/generated"
 	prepo "server/internal/project/repository"
 	"server/internal/project/service"
+
+	"github.com/google/uuid"
+	"github.com/labstack/echo/v4"
 )
 
 // stubRepo satisfies prepo.ProjectRepository; unset methods panic loudly.
@@ -62,7 +63,9 @@ func newTestRouter(h *ProjectHandler, callerID uuid.UUID) *echo.Echo {
 		}
 	})
 	g.POST("/projects", h.CreateProject)
+	g.GET("/projects", h.ListProjects)
 	g.GET("/projects/:id", h.GetProject)
+	g.GET("/tasks/me", h.ListMyTasks)
 	return e
 }
 
@@ -72,6 +75,48 @@ func authedRequest(e *echo.Echo, method, target, body string) *httptest.Response
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
 	return rec
+}
+
+func TestListMyTasksRejectsInvalidDue(t *testing.T) {
+	h := NewProjectHandler(service.NewServices(&stubRepo{}, &stubUserLookup{}))
+
+	rec := authedRequest(newTestRouter(h, uuid.New()), http.MethodGet, "/v1/tasks/me?due=bogus", "")
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+
+	var payload struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("body is not an envelope: %v", err)
+	}
+	if payload.Error.Code != "invalid_due_filter" {
+		t.Fatalf("code = %q, want invalid_due_filter", payload.Error.Code)
+	}
+}
+
+func TestListProjectsRejectsInvalidLimit(t *testing.T) {
+	h := NewProjectHandler(service.NewServices(&stubRepo{}, &stubUserLookup{}))
+
+	rec := authedRequest(newTestRouter(h, uuid.New()), http.MethodGet, "/v1/projects?limit=0", "")
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+
+	var payload struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("body is not an envelope: %v", err)
+	}
+	if payload.Error.Code != "invalid_limit" {
+		t.Fatalf("code = %q, want invalid_limit", payload.Error.Code)
+	}
 }
 
 // TestCreateProjectHappyPath happy path: naked stub repo, disguised jwt
@@ -100,8 +145,9 @@ func TestCreateProjectHappyPath(t *testing.T) {
 
 	var payload struct {
 		Data struct {
-			ID     uuid.UUID `json:"id"`
-			Status string    `json:"status"`
+			ID          uuid.UUID `json:"id"`
+			Status      string    `json:"status"`
+			MemberCount int       `json:"member_count"`
 		} `json:"data"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
@@ -112,6 +158,9 @@ func TestCreateProjectHappyPath(t *testing.T) {
 	}
 	if payload.Data.Status != "draft" {
 		t.Fatalf("data.status = %q, want draft", payload.Data.Status)
+	}
+	if payload.Data.MemberCount != 1 {
+		t.Fatalf("data.member_count = %d, want 1", payload.Data.MemberCount)
 	}
 }
 

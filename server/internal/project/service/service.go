@@ -57,7 +57,7 @@ func NewServices(repo prepo.ProjectRepository, users UserLookup) *Services {
 // member. Unknown, soft-deleted, and invisibility all collapse into
 // ErrProjectNotFound: a caller with no access sees exactly what a caller
 // naming an id that doesn't exist sees.
-func loadVisibleProject(ctx context.Context, repo prepo.ProjectRepository, callerID, projectID uuid.UUID) (db.Project, error) {
+func loadProject(ctx context.Context, repo prepo.ProjectRepository, projectID uuid.UUID) (db.Project, error) {
 	project, err := repo.GetProjectByID(ctx, projectID)
 	if err != nil {
 		if errors.Is(err, prepo.ErrNotFound) {
@@ -66,6 +66,17 @@ func loadVisibleProject(ctx context.Context, repo prepo.ProjectRepository, calle
 		return db.Project{}, err
 	}
 	if project.DeletedAt != nil {
+		return db.Project{}, perr.ErrProjectNotFound
+	}
+	return project, nil
+}
+
+func loadVisibleProject(ctx context.Context, repo prepo.ProjectRepository, callerID, projectID uuid.UUID) (db.Project, error) {
+	project, err := loadProject(ctx, repo, projectID)
+	if err != nil {
+		return db.Project{}, err
+	}
+	if project.ArchivedAt != nil {
 		return db.Project{}, perr.ErrProjectNotFound
 	}
 	if project.OwnerID == callerID {
@@ -80,18 +91,24 @@ func loadVisibleProject(ctx context.Context, repo prepo.ProjectRepository, calle
 	return project, nil
 }
 
-// loadOwnedProject is loadVisibleProject plus the owner requirement. Order
-// matters: a member gets ErrNotProjectOwner (they can see the project); a
-// non-member still gets ErrProjectNotFound (they cannot).
+// loadOwnedProject includes archived projects so archive/restore still work.
+// Order matters: a member gets ErrNotProjectOwner (they can see the project);
+// a non-member still gets ErrProjectNotFound (they cannot).
 func loadOwnedProject(ctx context.Context, repo prepo.ProjectRepository, callerID, projectID uuid.UUID) (db.Project, error) {
-	project, err := loadVisibleProject(ctx, repo, callerID, projectID)
+	project, err := loadProject(ctx, repo, projectID)
 	if err != nil {
 		return db.Project{}, err
 	}
-	if project.OwnerID != callerID {
-		return db.Project{}, perr.ErrNotProjectOwner
+	if project.OwnerID == callerID {
+		return project, nil
 	}
-	return project, nil
+	if _, err := repo.GetProjectMember(ctx, project.ID, callerID); err != nil {
+		if errors.Is(err, prepo.ErrNotFound) {
+			return db.Project{}, perr.ErrProjectNotFound
+		}
+		return db.Project{}, err
+	}
+	return db.Project{}, perr.ErrNotProjectOwner
 }
 
 // ensureMember checks userID is a participant of the project (owner or a

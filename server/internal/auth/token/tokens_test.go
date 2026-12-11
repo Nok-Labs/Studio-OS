@@ -41,10 +41,12 @@ func TestGenerateRandomTokenIsUnique(t *testing.T) {
 }
 
 func TestHashTokenIsDeterministic(t *testing.T) {
-	if HashToken("abc") != HashToken("abc") {
+	first := HashToken("abc")
+	second := HashToken("abc")
+	if first != second {
 		t.Fatal("HashToken is not deterministic")
 	}
-	if HashToken("abc") == HashToken("abd") {
+	if first == HashToken("abd") {
 		t.Fatal("HashToken collided for distinct inputs")
 	}
 }

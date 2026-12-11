@@ -36,8 +36,26 @@ class ProjectRepository {
     return _unwrap(_remote.createProject(request), (r) => r.data);
   }
 
-  Future<Either<Failure, List<ProjectData>>> listProjects() {
-    return _unwrap(_remote.listProjects(), (r) => r.data);
+  Future<Either<Failure, List<ProjectData>>> listProjects({
+    String? sort,
+    int? limit,
+  }) {
+    return _unwrap(
+      _remote.listProjects(sort: sort, limit: limit),
+      (r) => r.data,
+    );
+  }
+
+  Future<Either<Failure, List<ProjectData>>> listArchivedProjects() {
+    return _unwrap(_remote.listArchivedProjects(), (r) => r.data);
+  }
+
+  Future<Either<Failure, ProjectData>> archiveProject(String projectId) {
+    return _unwrap(_remote.archiveProject(projectId), (r) => r.data);
+  }
+
+  Future<Either<Failure, ProjectData>> restoreProject(String projectId) {
+    return _unwrap(_remote.restoreProject(projectId), (r) => r.data);
   }
 
   Future<Either<Failure, ProjectData>> getProject(String projectId) {
@@ -90,8 +108,11 @@ class ProjectRepository {
     return _unwrap(_remote.listProjectTasks(projectId), (r) => r.data);
   }
 
-  Future<Either<Failure, List<TaskData>>> listMyTasks() {
-    return _unwrap(_remote.listMyTasks(), (r) => r.data);
+  Future<Either<Failure, List<TaskData>>> listMyTasks({
+    String? due,
+    int? limit,
+  }) {
+    return _unwrap(_remote.listMyTasks(due: due, limit: limit), (r) => r.data);
   }
 
   Future<Either<Failure, TaskData>> getTask(String taskId) {

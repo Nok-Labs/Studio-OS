@@ -1,7 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:studio_os/features/auth/data/repository/auth_repository.dart';
 import 'package:studio_os/features/auth/ui/profile/controllers/profile_controller.dart';
-import 'package:studio_os/features/projects/ui/controller/projects_controller.dart';
 
 part 'session_controller.g.dart';
 
@@ -22,8 +21,6 @@ class SessionController extends _$SessionController {
   /// Errors are swallowed by design: logout must always succeed locally.
   Future<void> logOut() async {
     await ref.read(authRepositoryProvider).logout();
-    ref
-      ..invalidate(profileProvider)
-      ..invalidate(projectsProvider);
+    ref.invalidate(profileProvider);
   }
 }

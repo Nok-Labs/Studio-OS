@@ -60,6 +60,17 @@ type ProjectRepository interface {
 	// GetUserWithProfile returns one user's public identity, or ErrNotFound.
 	GetUserWithProfile(ctx context.Context, userID uuid.UUID) (db.GetUserWithProfileRow, error)
 	RemoveProjectMember(ctx context.Context, projectID, userID uuid.UUID) error
+	// UnassignTasksByMember clears the removed user's assignments in this
+	// project. Call it in the same transaction as RemoveProjectMember.
+	UnassignTasksByMember(ctx context.Context, projectID, userID uuid.UUID) error
+
+	// TouchProjectActivity advances last_activity_at without changing updated_at.
+	TouchProjectActivity(ctx context.Context, projectID uuid.UUID) error
+
+	// Archive and restore are owner-only; archived projects leave every live list.
+	ListArchivedProjectsForOwner(ctx context.Context, ownerID uuid.UUID) ([]db.Project, error)
+	ArchiveProject(ctx context.Context, projectID, ownerID uuid.UUID) (db.Project, error)
+	RestoreProject(ctx context.Context, projectID, ownerID uuid.UUID) (db.Project, error)
 
 	// ===================================
 	// TASKS
@@ -72,6 +83,14 @@ type ProjectRepository interface {
 	// ListTasksByAssignee is the login-time "my tasks" board: tasks assigned
 	// to the user in projects that are not soft-deleted.
 	ListTasksByAssignee(ctx context.Context, userID uuid.UUID) ([]db.Task, error)
+
+	// CountOpenTasksForProjects returns non-done task counts keyed by project
+	// in one query. Projects with no open tasks are absent from the map.
+	CountOpenTasksForProjects(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error)
+
+	// CountProjectMembersForProjects returns team sizes keyed by project,
+	// including the owner, in one query.
+	CountProjectMembersForProjects(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error)
 
 	// UpdateTask applies a partial update. Field semantics:
 	//   - title, description, area: nil = unchanged
@@ -251,6 +270,39 @@ func (repo *projectRepositoryImpl) RemoveProjectMember(ctx context.Context, proj
 	return wrap(err)
 }
 
+func (repo *projectRepositoryImpl) UnassignTasksByMember(ctx context.Context, projectID, userID uuid.UUID) error {
+	err := repo.queries.UnassignTasksByMember(ctx, db.UnassignTasksByMemberParams{
+		ProjectID:  projectID,
+		AssigneeID: &userID,
+	})
+	return wrap(err)
+}
+
+func (repo *projectRepositoryImpl) TouchProjectActivity(ctx context.Context, projectID uuid.UUID) error {
+	return wrap(repo.queries.TouchProjectActivity(ctx, projectID))
+}
+
+func (repo *projectRepositoryImpl) ListArchivedProjectsForOwner(ctx context.Context, ownerID uuid.UUID) ([]db.Project, error) {
+	projects, err := repo.queries.ListArchivedProjectsForOwner(ctx, ownerID)
+	return projects, wrap(err)
+}
+
+func (repo *projectRepositoryImpl) ArchiveProject(ctx context.Context, projectID, ownerID uuid.UUID) (db.Project, error) {
+	project, err := repo.queries.ArchiveProject(ctx, db.ArchiveProjectParams{
+		ID:      projectID,
+		OwnerID: ownerID,
+	})
+	return project, wrap(err)
+}
+
+func (repo *projectRepositoryImpl) RestoreProject(ctx context.Context, projectID, ownerID uuid.UUID) (db.Project, error) {
+	project, err := repo.queries.RestoreProject(ctx, db.RestoreProjectParams{
+		ID:      projectID,
+		OwnerID: ownerID,
+	})
+	return project, wrap(err)
+}
+
 // ===================================
 // TASKS
 // ===================================
@@ -282,6 +334,30 @@ func (repo *projectRepositoryImpl) ListTasksByProject(ctx context.Context, proje
 func (repo *projectRepositoryImpl) ListTasksByAssignee(ctx context.Context, userID uuid.UUID) ([]db.Task, error) {
 	tasks, err := repo.queries.ListTasksByAssignee(ctx, &userID)
 	return tasks, wrap(err)
+}
+
+func (repo *projectRepositoryImpl) CountOpenTasksForProjects(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error) {
+	rows, err := repo.queries.CountOpenTasksForProjects(ctx, projectIDs)
+	if err != nil {
+		return nil, wrap(err)
+	}
+	counts := make(map[uuid.UUID]int, len(rows))
+	for _, row := range rows {
+		counts[row.ProjectID] = int(row.OpenTaskCount)
+	}
+	return counts, nil
+}
+
+func (repo *projectRepositoryImpl) CountProjectMembersForProjects(ctx context.Context, projectIDs []uuid.UUID) (map[uuid.UUID]int, error) {
+	rows, err := repo.queries.CountProjectMembersForProjects(ctx, projectIDs)
+	if err != nil {
+		return nil, wrap(err)
+	}
+	counts := make(map[uuid.UUID]int, len(rows))
+	for _, row := range rows {
+		counts[row.ProjectID] = int(row.MemberCount)
+	}
+	return counts, nil
 }
 
 func (repo *projectRepositoryImpl) UpdateTask(ctx context.Context, id uuid.UUID, title, description, area *string, tags []string) (db.Task, error) {
