@@ -16,15 +16,19 @@ import (
 // ProjectResponse is the wire shape of a project. deleted_at is omitted
 // unless actually deleted (clients should never normally see it).
 type ProjectResponse struct {
-	ID        uuid.UUID       `json:"id"`
-	OwnerID   uuid.UUID       `json:"owner_id"`
-	Name      string          `json:"name"`
-	Summary   *string         `json:"summary"`
-	Status    string          `json:"status"`
-	Metadata  json.RawMessage `json:"metadata" swaggertype:"object"`
-	DeletedAt *time.Time      `json:"deleted_at,omitempty"`
-	CreatedAt time.Time       `json:"created_at"`
-	UpdatedAt time.Time       `json:"updated_at"`
+	ID             uuid.UUID       `json:"id"`
+	OwnerID        uuid.UUID       `json:"owner_id"`
+	Name           string          `json:"name"`
+	Summary        *string         `json:"summary"`
+	Status         string          `json:"status"`
+	Metadata       json.RawMessage `json:"metadata" swaggertype:"object"`
+	OpenTaskCount  int             `json:"open_task_count"`
+	MemberCount    int             `json:"member_count"`
+	DeletedAt      *time.Time      `json:"deleted_at,omitempty"`
+	ArchivedAt     *time.Time      `json:"archived_at,omitempty"`
+	LastActivityAt time.Time       `json:"last_activity_at"`
+	CreatedAt      time.Time       `json:"created_at"`
+	UpdatedAt      time.Time       `json:"updated_at"`
 }
 
 // ProjectMemberResponse is the wire shape of one person on a project team:
@@ -92,15 +96,19 @@ func toProjectResponse(project model.Project) ProjectResponse {
 		metadata = json.RawMessage("{}")
 	}
 	return ProjectResponse{
-		ID:        project.ID,
-		OwnerID:   project.OwnerID,
-		Name:      project.Name,
-		Summary:   project.Summary,
-		Status:    project.Status,
-		Metadata:  metadata,
-		DeletedAt: project.DeletedAt,
-		CreatedAt: project.CreatedAt,
-		UpdatedAt: project.UpdatedAt,
+		ID:             project.ID,
+		OwnerID:        project.OwnerID,
+		Name:           project.Name,
+		Summary:        project.Summary,
+		Status:         project.Status,
+		Metadata:       metadata,
+		OpenTaskCount:  project.OpenTaskCount,
+		MemberCount:    project.MemberCount,
+		DeletedAt:      project.DeletedAt,
+		ArchivedAt:     project.ArchivedAt,
+		LastActivityAt: project.LastActivityAt,
+		CreatedAt:      project.CreatedAt,
+		UpdatedAt:      project.UpdatedAt,
 	}
 }
 

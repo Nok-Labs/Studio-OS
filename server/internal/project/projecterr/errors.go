@@ -48,4 +48,14 @@ var (
 	ErrInvalidTaskStatus    = errors.New("invalid task status")
 	ErrInvalidTaskArea      = errors.New("invalid task area")
 	ErrTooManyTags          = errors.New("too many tags")
+
+	// ErrInvalidDueFilter — the `due` query value must be a comma-separated
+	// subset of overdue, today, this_week, later.
+	ErrInvalidDueFilter = errors.New("invalid due filter")
+
+	// ErrInvalidLimit — `limit` must be an integer between 1 and 100.
+	ErrInvalidLimit = errors.New("invalid limit")
+
+	// ErrInvalidSort — the only supported list sort is last_activity_at.
+	ErrInvalidSort = errors.New("invalid sort")
 )

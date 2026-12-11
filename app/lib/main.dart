@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -9,53 +7,12 @@ import 'package:studio_os/core/routing/router.dart';
 import 'package:studio_os/core/theme/app_theme.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-// Not yet enabled — re-add these alongside the initialization block below
-// when Hive and Firebase are switched on. Leaving them imported while unused
-// fails `flutter analyze --fatal-infos` in CI.
-// import 'package:firebase_core/firebase_core.dart';
-// import 'package:google_fonts/google_fonts.dart';
-
-//===================================
-// STORAGE HELPERS
-//===================================
-/*Future<void> _safeOpenBox<T>(String boxName) async {
-  try {
-    if (!Hive.isBoxOpen(boxName)) {
-      await Hive.openBox<T>(boxName);
-    }
-  } catch (_) {
-    try {
-      await Hive.deleteBoxFromDisk(boxName);
-      await Hive.openBox<T>(boxName);
-    } catch (_) {
-      // Degrade gracefully if local storage fails
-    }
-  }
-}*/
-
 //===================================
 // APP ENTRY POINT
 //===================================
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
-  /*
-  // Initialize Hive
-  await Hive.initFlutter();
-  
-  GoogleFonts.config.allowRuntimeFetching = false;
-
-  await Future.wait([
-    _safeOpenBox<String>('app_cache'),
-    _safeOpenBox<String>('user_cache'), 
-    // () async {
-    //   try {
-    //     await Firebase.initializeApp(
-    //       options: DefaultFirebaseOptions.currentPlatform,
-    //     );
-    //   } catch (_) {}
-    // }(),
-  ]);*/
 
   final container = ProviderContainer();
   runApp(

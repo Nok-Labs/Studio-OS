@@ -16,7 +16,14 @@ type Querier interface {
 	// PROJECT MEMBERS
 	// ===================================
 	AddProjectMember(ctx context.Context, arg AddProjectMemberParams) (ProjectMember, error)
+	ArchiveProject(ctx context.Context, arg ArchiveProjectParams) (Project, error)
 	CheckUsernameExists(ctx context.Context, username pgtype.Text) (bool, error)
+	// Open-task counts for a set of projects in one round trip. Used by the
+	// project list, which shows a count on every card instead of per-card queries.
+	CountOpenTasksForProjects(ctx context.Context, projectIds []uuid.UUID) ([]CountOpenTasksForProjectsRow, error)
+	// Team size for a set of projects in one round trip. The owner has no
+	// membership row, so add one; the filter ignores any stray owner row.
+	CountProjectMembersForProjects(ctx context.Context, projectIds []uuid.UUID) ([]CountProjectMembersForProjectsRow, error)
 	CreateOAuthConnection(ctx context.Context, arg CreateOAuthConnectionParams) (OauthConnection, error)
 	// ===================================
 	// OTP
@@ -66,18 +73,24 @@ type Querier interface {
 	GetValidOTP(ctx context.Context, arg GetValidOTPParams) (OtpCode, error)
 	GetValidOTPForUpdate(ctx context.Context, arg GetValidOTPForUpdateParams) (OtpCode, error)
 	IncrementOTPAttempts(ctx context.Context, id uuid.UUID) (int32, error)
+	// Owner-only. Archived projects are hidden from every live list.
+	ListArchivedProjectsForOwner(ctx context.Context, ownerID uuid.UUID) ([]Project, error)
 	// Membership rows with the person behind them. The owner has no membership
 	// row; the service prepends them so the client sees one team list.
 	ListProjectMembers(ctx context.Context, projectID uuid.UUID) ([]ListProjectMembersRow, error)
 	// Projects the user can touch: owned by them or shared with them as a member.
 	// The LEFT JOIN keeps owner-only projects that have no member rows yet.
 	ListProjectsForUser(ctx context.Context, userID uuid.UUID) ([]Project, error)
-	// The login-time "my tasks" board: assigned to me, in projects still alive.
+	// The login-time "my tasks" board: assigned to me, in projects still alive,
+	// and only while I still participate. A removed member keeps their assignee_id
+	// until the removal transaction clears it; this guard also hides rows that were
+	// already stale before that cleanup existed.
 	ListTasksByAssignee(ctx context.Context, assigneeID *uuid.UUID) ([]Task, error)
 	ListTasksByProject(ctx context.Context, projectID uuid.UUID) ([]Task, error)
 	MarkEmailVerified(ctx context.Context, id uuid.UUID) error
 	MarkOTPUsed(ctx context.Context, id uuid.UUID) error
 	RemoveProjectMember(ctx context.Context, arg RemoveProjectMemberParams) error
+	RestoreProject(ctx context.Context, arg RestoreProjectParams) (Project, error)
 	RevokeAllUserRefreshTokens(ctx context.Context, userID uuid.UUID) error
 	RevokeRefreshToken(ctx context.Context, id uuid.UUID) error
 	// Pass NULL to unassign.
@@ -85,6 +98,13 @@ type Querier interface {
 	// Pass NULL to clear.
 	SetTaskDueDate(ctx context.Context, arg SetTaskDueDateParams) (Task, error)
 	SoftDeleteProject(ctx context.Context, id uuid.UUID) error
+	// Only last_activity_at changes; the column-aware trigger keeps updated_at
+	// meaning "the project row itself was edited".
+	TouchProjectActivity(ctx context.Context, id uuid.UUID) error
+	// Called in the same transaction as RemoveProjectMember. A bare member removal
+	// leaves tasks pointing at a user who can no longer open the project, which
+	// makes /v1/tasks/me show tiles that 404 on tap.
+	UnassignTasksByMember(ctx context.Context, arg UnassignTasksByMemberParams) error
 	UpdateProfile(ctx context.Context, arg UpdateProfileParams) (Profile, error)
 	// Partial update: NULLs for a field leave it unchanged. Passing an empty JSON
 	// object to metadata clears it; sqlc.narg cannot express an explicit NULL.

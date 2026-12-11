@@ -23,15 +23,20 @@ var (
 // and members are hidden rather than destroyed. Metadata is the escape hatch
 // for anything not yet worth a column.
 type Project struct {
-	ID        uuid.UUID
-	OwnerID   uuid.UUID
-	Name      string
-	Summary   *string
-	Status    string
-	Metadata  json.RawMessage
-	DeletedAt *time.Time
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID            uuid.UUID
+	OwnerID       uuid.UUID
+	Name          string
+	Summary       *string
+	Status        string
+	Metadata      json.RawMessage
+	OpenTaskCount int
+	// MemberCount includes the owner, so a live project is never 0.
+	MemberCount    int
+	DeletedAt      *time.Time
+	LastActivityAt time.Time
+	ArchivedAt     *time.Time
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
 }
 
 // ProjectMember is one person on a project's team: a membership grant plus the

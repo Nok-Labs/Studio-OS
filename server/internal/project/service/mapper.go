@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"server/internal/platform/db/generated"
+	db "server/internal/platform/db/generated"
 	"server/internal/project/model"
 )
 
@@ -18,15 +18,18 @@ func toModelProject(project db.Project) model.Project {
 	}
 
 	return model.Project{
-		ID:        project.ID,
-		OwnerID:   project.OwnerID,
-		Name:      project.Name,
-		Summary:   project.Summary,
-		Status:    project.Status,
-		Metadata:  metadata,
-		DeletedAt: project.DeletedAt,
-		CreatedAt: project.CreatedAt,
-		UpdatedAt: project.UpdatedAt,
+		ID:             project.ID,
+		OwnerID:        project.OwnerID,
+		Name:           project.Name,
+		Summary:        project.Summary,
+		Status:         project.Status,
+		Metadata:       metadata,
+		MemberCount:    1,
+		DeletedAt:      project.DeletedAt,
+		LastActivityAt: project.LastActivityAt,
+		ArchivedAt:     project.ArchivedAt,
+		CreatedAt:      project.CreatedAt,
+		UpdatedAt:      project.UpdatedAt,
 	}
 }
 

@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"sort"
 	"time"
 
 	"github.com/google/uuid"
@@ -17,6 +18,17 @@ import (
 // member-level — ownership of the project is not required to work on it.
 type TaskService struct {
 	repo prepo.ProjectRepository
+}
+
+// withActivity runs a task write and the activity-clock touch in one
+// transaction. A failed write must not advance the project's activity.
+func (service *TaskService) withActivity(ctx context.Context, projectID uuid.UUID, fn func(prepo.ProjectRepository) error) error {
+	return service.repo.WithTx(ctx, func(tx prepo.ProjectRepository) error {
+		if err := fn(tx); err != nil {
+			return err
+		}
+		return tx.TouchProjectActivity(ctx, projectID)
+	})
 }
 
 // loadAccessibleTask fetches a task and applies the project visibility rule:
@@ -91,21 +103,29 @@ func (service *TaskService) Create(ctx context.Context, userID, projectID uuid.U
 		}
 	}
 
-	task, err := service.repo.CreateTask(
-		ctx,
-		project.ID,
-		title,
-		input.Description,
-		area,
-		tags,
-		status,
-		input.AssigneeID,
-		input.DueDate,
-	)
+	var out model.Task
+	err = service.withActivity(ctx, project.ID, func(tx prepo.ProjectRepository) error {
+		task, err := tx.CreateTask(
+			ctx,
+			project.ID,
+			title,
+			input.Description,
+			area,
+			tags,
+			status,
+			input.AssigneeID,
+			input.DueDate,
+		)
+		if err != nil {
+			return err
+		}
+		out = toModelTask(task)
+		return nil
+	})
 	if err != nil {
 		return model.Task{}, err
 	}
-	return toModelTask(task), nil
+	return out, nil
 }
 
 // Get returns one task the caller can see.
@@ -132,19 +152,81 @@ func (service *TaskService) ListForProject(ctx context.Context, userID, projectI
 }
 
 // ListMine returns the caller's assigned tasks across all live projects — the
-// login-time board. Known MVP edge: tasks stay visible for a member who was
-// removed from the project until they are reassigned.
-func (service *TaskService) ListMine(ctx context.Context, userID uuid.UUID) ([]model.Task, error) {
+// login-time board. due is an optional comma-separated bucket list (overdue,
+// today, this_week, later); an empty list returns everything. Buckets are
+// resolved against the server's local calendar day and exclude completed
+// tasks; the result is ordered by due date, nearest first.
+//
+// Known MVP edge: tasks stay visible for a member who was removed from the
+// project until they are reassigned.
+func (service *TaskService) ListMine(ctx context.Context, userID uuid.UUID, due []string) ([]model.Task, error) {
 	tasks, err := service.repo.ListTasksByAssignee(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 
+	now := time.Now()
 	out := make([]model.Task, 0, len(tasks))
 	for _, task := range tasks {
+		if !matchesDue(task.DueDate, task.Status, due, now) {
+			continue
+		}
 		out = append(out, toModelTask(task))
 	}
+
+	sort.SliceStable(out, func(i, j int) bool {
+		left, right := out[i].DueDate, out[j].DueDate
+		if left == nil {
+			return false
+		}
+		if right == nil {
+			return true
+		}
+		return left.Before(*right)
+	})
 	return out, nil
+}
+
+// matchesDue reports whether a task belongs to any requested due bucket.
+// Without a filter every task matches (including done tasks and undated ones).
+// With a filter, done and undated tasks never match.
+func matchesDue(dueDate *time.Time, status string, due []string, now time.Time) bool {
+	if len(due) == 0 {
+		return true
+	}
+	if status == "done" || dueDate == nil {
+		return false
+	}
+
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	tomorrow := today.AddDate(0, 0, 1)
+	// Monday of the current week; nextWeek is the first day of the next one.
+	weekOffset := (int(now.Weekday()) + 6) % 7
+	nextWeek := today.AddDate(0, 0, 7-weekOffset)
+
+	for _, bucket := range due {
+		switch bucket {
+		case "overdue":
+			if dueDate.Before(today) {
+				return true
+			}
+		case "today":
+			if !dueDate.Before(today) && dueDate.Before(tomorrow) {
+				return true
+			}
+		case "this_week":
+			if !dueDate.Before(tomorrow) && dueDate.Before(nextWeek) {
+				return true
+			}
+		case "later":
+			// "In flight" is deliberately bounded to the next 30 days; a task
+			// due next quarter is not something Home should surface yet.
+			if !dueDate.Before(nextWeek) && dueDate.Before(today.AddDate(0, 0, 30)) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Update applies a partial task update. Tags: nil = unchanged, non-nil =
@@ -159,11 +241,19 @@ func (service *TaskService) Update(ctx context.Context, userID, taskID uuid.UUID
 		return model.Task{}, err
 	}
 
-	updated, err := service.repo.UpdateTask(ctx, task.ID, input.Title, input.Description, input.Area, input.Tags)
+	var out model.Task
+	err = service.withActivity(ctx, task.ProjectID, func(tx prepo.ProjectRepository) error {
+		updated, err := tx.UpdateTask(ctx, task.ID, input.Title, input.Description, input.Area, input.Tags)
+		if err != nil {
+			return err
+		}
+		out = toModelTask(updated)
+		return nil
+	})
 	if err != nil {
 		return model.Task{}, err
 	}
-	return toModelTask(updated), nil
+	return out, nil
 }
 
 // SetStatus moves a task along todo → in_progress → done.
@@ -177,11 +267,19 @@ func (service *TaskService) SetStatus(ctx context.Context, userID, taskID uuid.U
 		return model.Task{}, err
 	}
 
-	updated, err := service.repo.UpdateTaskStatus(ctx, task.ID, status)
+	var out model.Task
+	err = service.withActivity(ctx, task.ProjectID, func(tx prepo.ProjectRepository) error {
+		updated, err := tx.UpdateTaskStatus(ctx, task.ID, status)
+		if err != nil {
+			return err
+		}
+		out = toModelTask(updated)
+		return nil
+	})
 	if err != nil {
 		return model.Task{}, err
 	}
-	return toModelTask(updated), nil
+	return out, nil
 }
 
 // SetAssignee assigns or unassigns (nil). The assignee must participate in
@@ -202,11 +300,19 @@ func (service *TaskService) SetAssignee(ctx context.Context, userID, taskID uuid
 		}
 	}
 
-	updated, err := service.repo.SetTaskAssignee(ctx, task.ID, assigneeID)
+	var out model.Task
+	err = service.withActivity(ctx, task.ProjectID, func(tx prepo.ProjectRepository) error {
+		updated, err := tx.SetTaskAssignee(ctx, task.ID, assigneeID)
+		if err != nil {
+			return err
+		}
+		out = toModelTask(updated)
+		return nil
+	})
 	if err != nil {
 		return model.Task{}, err
 	}
-	return toModelTask(updated), nil
+	return out, nil
 }
 
 // SetDueDate sets or clears (nil) a task's due date.
@@ -216,11 +322,19 @@ func (service *TaskService) SetDueDate(ctx context.Context, userID, taskID uuid.
 		return model.Task{}, err
 	}
 
-	updated, err := service.repo.SetTaskDueDate(ctx, task.ID, dueDate)
+	var out model.Task
+	err = service.withActivity(ctx, task.ProjectID, func(tx prepo.ProjectRepository) error {
+		updated, err := tx.SetTaskDueDate(ctx, task.ID, dueDate)
+		if err != nil {
+			return err
+		}
+		out = toModelTask(updated)
+		return nil
+	})
 	if err != nil {
 		return model.Task{}, err
 	}
-	return toModelTask(updated), nil
+	return out, nil
 }
 
 // Delete removes a task entirely (no soft delete at task level — a project
@@ -230,5 +344,7 @@ func (service *TaskService) Delete(ctx context.Context, userID, taskID uuid.UUID
 	if err != nil {
 		return err
 	}
-	return service.repo.DeleteTask(ctx, task.ID)
+	return service.withActivity(ctx, task.ProjectID, func(tx prepo.ProjectRepository) error {
+		return tx.DeleteTask(ctx, task.ID)
+	})
 }

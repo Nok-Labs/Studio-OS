@@ -437,7 +437,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Projects the caller owns or was added to, deleted ones hidden.",
+                "description": "Projects the caller owns or was added to, deleted ones hidden.\nOrdered by last activity. Supports sort=last_activity_at and\nlimit. Each project carries its open-task count.",
                 "produces": [
                     "application/json"
                 ],
@@ -445,6 +445,20 @@ const docTemplate = `{
                     "projects"
                 ],
                 "summary": "List my projects",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "last_activity_at",
+                        "name": "sort",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "1-100",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -479,6 +493,30 @@ const docTemplate = `{
                         "description": "invalid_project_name",
                         "schema": {
                             "$ref": "#/definitions/apiresponse.ErrorEnvelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/projects/archived": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "summary": "List archived projects (owner-only)",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ProjectListEnvelope"
                         }
                     }
                 }
@@ -561,6 +599,36 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "project_owner_required",
+                        "schema": {
+                            "$ref": "#/definitions/apiresponse.ErrorEnvelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/projects/{id}/archive": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Archive a project (owner-only)",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ProjectEnvelope"
+                        }
+                    },
+                    "404": {
+                        "description": "project_not_found",
                         "schema": {
                             "$ref": "#/definitions/apiresponse.ErrorEnvelope"
                         }
@@ -653,6 +721,36 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/projects/{id}/restore": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Restore an archived project (owner-only)",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.ProjectEnvelope"
+                        }
+                    },
+                    "404": {
+                        "description": "project_not_found",
+                        "schema": {
+                            "$ref": "#/definitions/apiresponse.ErrorEnvelope"
+                        }
+                    }
+                }
+            }
+        },
         "/v1/projects/{id}/tasks": {
             "get": {
                 "security": [
@@ -706,7 +804,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "The login-time board: tasks assigned to the caller across all\nlive projects.",
+                "description": "The login-time board: tasks assigned to the caller across all\nlive projects. Optional due buckets (overdue, today,\nthis_week, later) and limit narrow the list; due-filtered\nresults exclude completed tasks and order by due date.",
                 "produces": [
                     "application/json"
                 ],
@@ -714,6 +812,20 @@ const docTemplate = `{
                     "tasks"
                 ],
                 "summary": "List the caller's assigned tasks",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "overdue,today,this_week,later",
+                        "name": "due",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "1-100",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1185,6 +1297,9 @@ const docTemplate = `{
         "handler.ProjectResponse": {
             "type": "object",
             "properties": {
+                "archived_at": {
+                    "type": "string"
+                },
                 "created_at": {
                     "type": "string"
                 },
@@ -1194,11 +1309,20 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "last_activity_at": {
+                    "type": "string"
+                },
+                "member_count": {
+                    "type": "integer"
+                },
                 "metadata": {
                     "type": "object"
                 },
                 "name": {
                     "type": "string"
+                },
+                "open_task_count": {
+                    "type": "integer"
                 },
                 "owner_id": {
                     "type": "string"

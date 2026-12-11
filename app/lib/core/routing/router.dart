@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:studio_os/core/presentation/feedback/not_found_screen.dart';
+import 'package:studio_os/core/presentation/shell/shell_placeholder_screen.dart';
 import 'package:studio_os/core/storage/secure_storage.dart';
 import 'package:studio_os/features/auth/ui/login/login_screen.dart';
 import 'package:studio_os/features/auth/ui/register/register_screen.dart';
 import 'package:studio_os/features/auth/ui/reset_password/forgot_password_screen.dart';
 import 'package:studio_os/features/auth/ui/reset_password/reset_password_screen.dart';
 import 'package:studio_os/features/auth/ui/verify/verify_screen.dart';
-import 'package:studio_os/features/dashboard/ui/dashboard_screen.dart';
-import 'package:studio_os/features/settings/ui/settings_screen.dart'
-    show SettingsScreen, SettingsSectionType;
+import 'package:studio_os/features/home/ui/home_screen.dart';
 
 part 'router.g.dart';
 
@@ -26,7 +25,7 @@ GoRouter router(Ref ref) {
     // Start inside the app. A signed-in session lands on the dashboard; a
     // signed-out one is bounced to /login by the guard below.
     initialLocation: '/dashboard',
-    errorBuilder: (context, state) => NotFoundScreen(uri: state.uri),
+    errorBuilder: (context, _) => const NotFoundScreen(),
 
     // Le redirect logic
     redirect: (context, state) async {
@@ -53,7 +52,15 @@ GoRouter router(Ref ref) {
         const protectedRoutes = ['/', '/dashboard'];
         final isSettingsRoute =
             path == '/settings' || path.startsWith('/settings/');
-        return protectedRoutes.contains(path) || isSettingsRoute
+        final isProjectsRoute =
+            path == '/projects' || path.startsWith('/projects/');
+        final isTasksRoute = path == '/tasks' || path.startsWith('/tasks/');
+        final isHelpRoute = path == '/help' || path.startsWith('/help/');
+        return protectedRoutes.contains(path) ||
+                isSettingsRoute ||
+                isProjectsRoute ||
+                isTasksRoute ||
+                isHelpRoute
             ? '/login'
             : null;
       }
@@ -110,30 +117,92 @@ GoRouter router(Ref ref) {
       ),
 
       GoRoute(
-        path: '/404',
-        name: 'not-found',
-        builder: (context, state) => NotFoundScreen(uri: state.uri),
+        path: '/dashboard',
+        name: 'dashboard',
+        builder: (context, state) => const HomeScreen(),
       ),
 
       GoRoute(
-        path: '/dashboard',
-        name: 'dashboard',
-        builder: (context, state) => const DashboardScreen(),
+        path: '/tasks',
+        name: 'tasks',
+        builder: (context, state) =>
+            const ShellPlaceholderScreen(title: 'My tasks'),
+      ),
+
+      GoRoute(
+        path: '/tasks/overdue',
+        name: 'tasks-overdue',
+        builder: (context, state) =>
+            const ShellPlaceholderScreen(title: 'Overdue'),
+      ),
+
+      GoRoute(
+        path: '/projects',
+        name: 'projects',
+        builder: (context, state) =>
+            const ShellPlaceholderScreen(title: 'All projects'),
+      ),
+
+      GoRoute(
+        path: '/projects/archived',
+        name: 'projects-archived',
+        builder: (context, state) =>
+            const ShellPlaceholderScreen(title: 'Archived projects'),
+      ),
+
+      GoRoute(
+        path: '/projects/:projectId',
+        name: 'project-overview',
+        builder: (context, _) =>
+            const ShellPlaceholderScreen(title: 'Project overview'),
+      ),
+
+      GoRoute(
+        path: '/projects/:projectId/tasks',
+        name: 'project-tasks',
+        builder: (context, _) =>
+            const ShellPlaceholderScreen(title: 'Project tasks'),
+      ),
+
+      GoRoute(
+        path: '/projects/:projectId/tasks/assigned',
+        name: 'project-tasks-assigned',
+        builder: (context, _) =>
+            const ShellPlaceholderScreen(title: 'Assigned to me'),
+      ),
+
+      GoRoute(
+        path: '/projects/:projectId/team',
+        name: 'project-team',
+        builder: (context, _) =>
+            const ShellPlaceholderScreen(title: 'Project team'),
+      ),
+
+      GoRoute(
+        path: '/projects/:projectId/settings',
+        name: 'project-settings',
+        builder: (context, _) =>
+            const ShellPlaceholderScreen(title: 'Project settings'),
       ),
 
       GoRoute(
         path: '/settings',
         name: 'settings',
-        builder: (context, state) => const SettingsScreen(),
-        routes: [
-          GoRoute(
-            path: 'profile',
-            name: 'settingsProfile',
-            builder: (context, state) => const SettingsScreen(
-              initialSection: SettingsSectionType.general,
-            ),
-          ),
-        ],
+        builder: (context, state) =>
+            const ShellPlaceholderScreen(title: 'Settings'),
+      ),
+
+      GoRoute(
+        path: '/help',
+        name: 'help',
+        builder: (context, state) =>
+            const ShellPlaceholderScreen(title: 'Help'),
+      ),
+
+      GoRoute(
+        path: '/404',
+        name: 'not-found',
+        builder: (context, _) => const NotFoundScreen(),
       ),
     ],
   );
